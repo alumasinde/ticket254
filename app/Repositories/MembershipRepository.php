@@ -100,6 +100,27 @@ final class MembershipRepository
     }
 
     /**
+     * @return list<array{id: int, name: string}>
+     */
+    public function activeMembersForTeam(int $tenantId, int $teamId): array
+    {
+        $rows = $this->db->select(
+            'SELECT u.id, u.first_name, u.last_name '
+            . 'FROM team_members tmem '
+            . 'INNER JOIN tenant_memberships tm ON tm.tenant_id = tmem.tenant_id AND tm.user_id = tmem.user_id '
+            . 'INNER JOIN users u ON u.id = tmem.user_id '
+            . 'WHERE tmem.tenant_id = ? AND tmem.team_id = ? AND tm.status = ? AND u.status = ? '
+            . 'ORDER BY u.first_name, u.last_name, u.id',
+            [$tenantId, $teamId, 'active', 'active'],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'name' => trim((string) $row['first_name'] . ' ' . (string) $row['last_name']),
+        ], $rows);
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function listForTenant(int $tenantId): array

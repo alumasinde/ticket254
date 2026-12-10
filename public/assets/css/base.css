@@ -10,13 +10,42 @@ html {
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
+    background:
+        radial-gradient(var(--page-dot) 1px, transparent 1.4px),
+        var(--page-bg);
+    background-attachment: fixed;
+    background-size: 26px 26px, 100% 100%;
+    letter-spacing: -0.008em;
     line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: var(--accent-soft);
+    color: var(--accent-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }
 
 a {
@@ -36,10 +65,11 @@ textarea:focus-visible {
 
 h1 {
     margin: 0 0 1rem;
+    font-family: var(--font-display);
     font-size: clamp(2.1rem, 6vw, 3.6rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
     text-wrap: balance;
 }
 
@@ -63,7 +93,7 @@ pre {
     flex: none;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.7;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
 }

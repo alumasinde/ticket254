@@ -1,19 +1,265 @@
 {% extends 'layouts/base.twig' %}
 
-{% block title %}{{ config('app.name') }} — service desk{% endblock %}
+{% block title %}{{ config('app.name') }} — service desk for Kenyan teams{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="wordmark" href="{{ route('home') }}">{{ config('app.name') }}</a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#faq">FAQ</a>
+            <a href="{{ route('login') }}">Sign in</a>
+            <a class="button site-nav-cta" href="{{ route('register') }}">Create a workspace</a>
+        </nav>
+    </div>
+</header>
+{% endblock %}
 
 {% block content %}
-<section class="intro">
-    <p class="eyebrow">Service desk</p>
-    <h1>Requests, not WhatsApp scrollback.</h1>
-    <p class="lede">
-        Every request gets an owner, a deadline and a history. The person reporting it
-        never needs an account.
-    </p>
-    <p class="actions">
-        <a class="button" href="{{ route('register') }}">Create a workspace</a>
-        <a class="button button-quiet" href="{{ route('login') }}">Sign in</a>
-    </p>
-    <p class="note">Workspace access is by invitation from your administrator.</p>
+<section class="hero">
+    <div class="intro" data-reveal>
+        <p class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Service desk for Kenyan teams</p>
+        <h1>Requests, not <em>WhatsApp scrollback.</em></h1>
+        <p class="lede">
+            Every request gets an owner, a deadline and a history. The person
+            reporting it never needs an account.
+        </p>
+        <p class="actions">
+            <a class="button button-lg" href="{{ route('register') }}">Create a workspace<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+            <a class="button button-quiet button-lg" href="{{ route('demo.show') }}">Try the live demo</a>
+        </p>
+        <ul class="hero-points">
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>No accounts for requesters</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>English &amp; Kiswahili forms</li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Staff join by invitation</li>
+        </ul>
+    </div>
+
+    <div class="browser-wrap" data-reveal aria-hidden="true">
+        <div class="browser">
+            <div class="browser-bar">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url">desk.example.co.ke/app</span>
+            </div>
+            <div class="browser-body">
+                <div class="bm-side">
+                    <span class="bm-brand">{{ config('app.name') }}</span>
+                    <span class="bm-nav on">Queue</span>
+                    <span class="bm-nav">My tickets</span>
+                    <span class="bm-nav">Teams</span>
+                    <span class="bm-nav">Directory</span>
+                    <span class="bm-nav">Settings</span>
+                </div>
+                <div class="bm-main">
+                    <div class="bm-head">
+                        <span class="bm-title">Queue</span>
+                        <span class="bm-count">14 open</span>
+                    </div>
+                    <div class="bm-rows">
+                        <div class="bm-row">
+                            <span class="reference">GLE-0142</span>
+                            <span class="bm-row-title">Water leak in Room 204</span>
+                            <span class="badge status-in_progress">In progress</span>
+                            <span class="bm-meta">Wanjiku M. · due tomorrow 12:00</span>
+                        </div>
+                        <div class="bm-row">
+                            <span class="reference">GLE-0141</span>
+                            <span class="bm-row-title">AC repair, conference room B</span>
+                            <span class="badge status-assigned">Assigned</span>
+                            <span class="bm-meta">Peter O. · due Friday</span>
+                        </div>
+                        <div class="bm-row">
+                            <span class="reference">GLE-0140</span>
+                            <span class="bm-row-title">Airport pickup confirmation</span>
+                            <span class="badge status-resolved">Resolved</span>
+                            <span class="bm-meta">Brian K. · 2h ago</span>
+                        </div>
+                        <div class="bm-row">
+                            <span class="reference">GLE-0139</span>
+                            <span class="bm-row-title">Linen order for housekeeping</span>
+                            <span class="badge status-pending">Pending</span>
+                            <span class="bm-meta">Grace N. · waiting on supplier</span>
+                        </div>
+                        <div class="bm-row">
+                            <span class="reference">GLE-0138</span>
+                            <span class="bm-row-title">Late checkout request</span>
+                            <span class="badge status-open">Open</span>
+                            <span class="bm-meta">Unassigned · arrived 9:04</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <span class="tm-chip"><span class="tm-chip-dot" aria-hidden="true"></span>1 new reply</span>
+    </div>
 </section>
+
+<div class="stats" data-reveal>
+    <div class="stat"><span class="stat-num">1</span><span class="stat-label">link to share with everyone</span></div>
+    <div class="stat"><span class="stat-num">0</span><span class="stat-label">accounts needed by requesters</span></div>
+    <div class="stat"><span class="stat-num">2</span><span class="stat-label">languages on the form</span></div>
+</div>
+
+<p class="mkt-strip" data-reveal>Runs front desks for <strong>hotels</strong>, <strong>SACCOs</strong>, <strong>clinics</strong> and <strong>property managers</strong>.</p>
+
+<section class="mkt-section" id="how-it-works">
+    <p class="eyebrow" data-reveal>How it works</p>
+    <h2 class="mkt-title" data-reveal>From request to resolved</h2>
+    <ol class="steps">
+        <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Share your request link</h3>
+            <p>Every workspace gets a public form at <span class="reference">/request/your-slug</span>. Guests, customers and staff fill it in — no account, in English or Kiswahili.</p>
+        </li>
+        <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Work the queue</h3>
+            <p>The request lands in your team's queue with a status, an owner and a deadline. Reply, attach photos, leave internal notes.</p>
+        </li>
+        <li class="step" data-reveal>
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>They follow along</h3>
+            <p>The requester gets a tracking link. They see replies and status changes and can answer back — still without an account.</p>
+        </li>
+    </ol>
+</section>
+
+<section class="mkt-section" id="features">
+    <p class="eyebrow" data-reveal>What's inside</p>
+    <h2 class="mkt-title" data-reveal>Everything a service desk needs, nothing it doesn't</h2>
+    <ul class="features">
+        <li class="feature feature-wide" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+                <h3>Public request forms</h3>
+                <p>A shareable link per workspace, with honeypot and rate-limit protection built in.</p>
+            </div>
+            <div class="fv fv-form">
+                <span class="fv-url">desk.example.co.ke/request/<em>your-slug</em></span>
+                <span class="fv-field"></span>
+                <span class="fv-field fv-field-sm"></span>
+                <span class="fv-submit">Send request</span>
+            </div>
+        </li>
+        <li class="feature" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <h3>Owners and deadlines</h3>
+                <p>Every ticket gets an assignee, a priority and a due date.</p>
+            </div>
+            <div class="fv fv-assign">
+                <span class="fv-avatar">WM</span>
+                <span class="fv-name">Wanjiku M.<em>Owner</em></span>
+                <span class="fv-chip">Due tomorrow</span>
+            </div>
+        </li>
+        <li class="feature" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <h3>Full history</h3>
+                <p>Replies, status changes and internal notes in one thread.</p>
+            </div>
+            <div class="fv fv-thread">
+                <span class="fv-bubble">Any update on the repair?</span>
+                <span class="fv-bubble fv-bubble-mine">Plumber arrives at 11:00.</span>
+            </div>
+        </li>
+        <li class="feature" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span>
+                <h3>Attachments</h3>
+                <p>Photos and documents from requesters and staff.</p>
+            </div>
+            <div class="fv fv-files">
+                <span class="fv-file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>photo-204.jpg</span>
+                <span class="fv-file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>invoice.pdf</span>
+                <span class="fv-file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>site-plan.png</span>
+            </div>
+        </li>
+        <li class="feature" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                <h3>English and Kiswahili</h3>
+                <p>Requesters pick the language they are comfortable with.</p>
+            </div>
+            <div class="fv fv-lang">
+                <span class="fv-lang-pill on">English</span>
+                <span class="fv-lang-pill">Kiswahili</span>
+            </div>
+        </li>
+        <li class="feature feature-full" data-reveal>
+            <div class="feature-text">
+                <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <h3>Sites, teams and a full audit log</h3>
+                <p>Multi-site workspaces, team assignment and a record of who did what, when.</p>
+            </div>
+            <div class="fv fv-audit">
+                <span class="fv-audit-row"><i></i>Wanjiku assigned Peter O.<time>09:14</time></span>
+                <span class="fv-audit-row"><i></i>Status changed to Resolved<time>11:32</time></span>
+                <span class="fv-audit-row"><i></i>Reply sent to requester<time>11:33</time></span>
+            </div>
+        </li>
+    </ul>
+</section>
+
+<section class="mkt-section" id="faq">
+    <p class="eyebrow" data-reveal>Questions</p>
+    <h2 class="mkt-title" data-reveal>Straight answers</h2>
+    <div class="faq">
+        <details class="faq-item" data-reveal>
+            <summary>Do requesters need an account?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>No. They open your request link, fill in the form and get a tracking link where they can see replies and status changes — and reply back.</p>
+        </details>
+        <details class="faq-item" data-reveal>
+            <summary>How does my team get in?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>You create the workspace and own it. Everyone else joins by email invitation, with a role you choose.</p>
+        </details>
+        <details class="faq-item" data-reveal>
+            <summary>Which languages does the request form support?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>English and Kiswahili. Requesters switch with one tap at the top of the form.</p>
+        </details>
+        <details class="faq-item" data-reveal>
+            <summary>Where does our data live?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>On your own server. {{ config('app.name') }} is self-hosted — the database, uploaded files and backups stay in your hands.</p>
+        </details>
+    </div>
+</section>
+
+<section class="closing" data-reveal>
+    <h2 class="mkt-title">Start taking requests properly.</h2>
+    <p class="lede">Set up a workspace in a minute. Invite your team when you are ready.</p>
+    <p class="actions">
+        <a class="button" href="{{ route('register') }}">Create a workspace<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </p>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="site-footer-brand">
+            <span class="wordmark">{{ config('app.name') }}</span>
+            <span class="site-footer-tag">Requests, not WhatsApp scrollback.</span>
+        </div>
+        <nav class="site-footer-col" aria-label="Product">
+            <span class="site-footer-head">Product</span>
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#faq">FAQ</a>
+            <a href="{{ route('demo.show') }}">Live demo</a>
+        </nav>
+        <nav class="site-footer-col" aria-label="Account">
+            <span class="site-footer-head">Account</span>
+            <a href="{{ route('login') }}">Sign in</a>
+            <a href="{{ route('register') }}">Create a workspace</a>
+        </nav>
+        <span class="site-footer-note">HudumaDesk · Nairobi, Kenya</span>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('assets/js/public.js') }}" defer></script>
 {% endblock %}

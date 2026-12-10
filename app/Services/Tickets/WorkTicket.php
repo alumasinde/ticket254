@@ -70,9 +70,30 @@ final class WorkTicket
 
         $currentTeam = ($row['team_id'] ?? null) === null ? null : (int) $row['team_id'];
         $currentUser = ($row['assigned_user_id'] ?? null) === null ? null : (int) $row['assigned_user_id'];
-        $effectiveUser = $userProvided ? $assignedUserId : $currentUser;
-        $data = [];
         $teamChanged = $teamProvided && $teamId !== $currentTeam;
+        $effectiveTeam = $teamProvided ? $teamId : $currentTeam;
+
+        $effectiveUser = $userProvided ? $assignedUserId : $currentUser;
+
+        // An assignee must belong to the routed team. An explicit pick outside
+        // it is rejected; a carry-over who stays on after a team change is
+        // released automatically.
+        if ($effectiveUser !== null && $effectiveTeam !== null
+            && !in_array($effectiveTeam, $this->memberships->teamIdsForUser($ctx->tenantId, $effectiveUser), true)
+        ) {
+            if ($userProvided && $assignedUserId !== $currentUser) {
+                throw new ValidationException([
+                    'assigned_user_id' => 'That member is not in the selected team.',
+                ]);
+            }
+
+            $userProvided = true;
+            $assignedUserId = null;
+            $assignee = null;
+            $effectiveUser = null;
+        }
+
+        $data = [];
         $userChanged = $userProvided && $assignedUserId !== $currentUser;
 
         if ($teamChanged) {

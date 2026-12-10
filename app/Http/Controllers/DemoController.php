@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Core\Request;
+use App\Core\Response;
+use App\Repositories\MembershipRepository;
+use App\Repositories\UserRepository;
+use App\Services\Auth\SessionAuth;
+use App\Services\Demo\DemoResetter;
+
+final class DemoController
+{
+    private const ROLES = [
+        'owner' => [
+            'mailbox' => 'owner',
+            'name' => 'Workspace owner',
+            'person' => 'Amina Otieno',
+            'blurb' => 'Full control: the queue, members and invitations, workspace settings and the audit log.',
+        ],
+        'admin' => [
+            'mailbox' => 'brian.kiptoo',
+            'name' => 'Administrator',
+            'person' => 'Brian Kiptoo',
+            'blurb' => 'Runs the operation: assigns work, manages teams, sites and categories.',
+        ],
+        'agent' => [
+            'mailbox' => 'wanjiku.mwangi',
+            'name' => 'Agent',
+            'person' => 'Wanjiku Mwangi',
+            'blurb' => 'Works the queue: replies to requesters, updates statuses, attaches files.',
+        ],
+    ];
+
+    public function __construct(
+        private readonly DemoResetter $demo,
+        private readonly SessionAuth $auth,
+        private readonly UserRepository $users,
+        private readonly MembershipRepository $memberships,
+    ) {
+    }
+
+    public function show(): Response
+    {
+        $tenant = $this->demo->provision();
+
+        if ($tenant !== null) {
+            $this->demo->resetIfStale($tenant);
+        }
+
+        return view('demo.twig', [
+            'roles' => self::ROLES,
+            'tenant' => $tenant,
+            'request_url' => $tenant === null
+                ? null
+                : route('public.request.show.identifier', ['identifier' => $tenant['slug']]),
+            'errors' => session('errors') ?? [],
+        ]);
+    }
+
+    public function start(Request $request): Response
+    {
+        $role = self::ROLES[(string) $request->input('role', '')] ?? null;
+
+        if ($role === null) {
+            return redirect(route('demo.show'))->withErrors(['role' => 'Choose a role to continue.']);
+        }
+
+        $tenant = $this->demo->provision();
+
+        if ($tenant === null) {
+            return redirect(route('demo.show'))
+                ->withErrors(['role' => 'The demo workspace could not be prepared. Try again in a moment.']);
+        }
+
+        $this->demo->resetIfStale($tenant);
+
+        $tenantId = (int) $tenant['id'];
+        $user = $this->users->findByEmail($role['mailbox'] . '@' . $tenant['slug'] . '.example');
+
+        if ($user === null || !$this->memberships->isActiveMember($tenantId, (int) $user['id'])) {
+            return redirect(route('demo.show'))
+                ->withErrors(['role' => 'That demo account is not available. Pick another role.']);
+        }
+
+        $this->auth->start((int) $user['id'], $tenantId, (int) $user['auth_version']);
+
+        return redirect(route('app.home'))->with(
+            'success',
+            'Exploring the Glee Hotel demo as ' . $role['person'] . ' — ' . strtolower($role['name']) . '. Demo data resets every 24 hours.',
+        );
+    }
+}

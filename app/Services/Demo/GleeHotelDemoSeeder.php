@@ -171,6 +171,66 @@ final class GleeHotelDemoSeeder
     }
 
     /**
+     * Rebuild the ticket load in an already-seeded demo workspace. Accounts,
+     * teams, sites and categories stay exactly as visitors left them — only
+     * the tickets are recreated.
+     */
+    public function reseedTickets(int $tenantId): int
+    {
+        $tenant = $this->tenants->findById($tenantId);
+
+        if ($tenant === null) {
+            throw new RuntimeException('The demo workspace no longer exists.');
+        }
+
+        $ownerRoleId = $this->roles->idByCode('owner');
+        $ownerId = null;
+        $staff = [];
+
+        foreach ($this->memberships->listForTenant($tenantId) as $member) {
+            if ((string) $member['membership_status'] !== 'active') {
+                continue;
+            }
+
+            $first = (string) $member['first_name'];
+            $staff[$first] = [
+                'id' => (int) $member['id'],
+                'email' => (string) $member['email'],
+                'name' => $first . ' ' . (string) $member['last_name'],
+            ];
+
+            if ($ownerId === null && (string) $member['role_code'] === 'owner') {
+                $ownerId = (int) $member['id'];
+            }
+        }
+
+        if ($ownerId === null) {
+            throw new RuntimeException('The demo workspace has no active owner.');
+        }
+
+        $timezone = (string) $tenant['timezone'];
+        $ctx = new TenantContext(
+            $tenantId,
+            $ownerId,
+            'owner',
+            $timezone,
+            $this->roles->permissionsForRole($ownerRoleId),
+        );
+
+        $categories = [];
+        foreach ($this->categories->activeForTenant($tenantId) as $category) {
+            $categories[(string) $category['name']] = (int) $category['id'];
+        }
+
+        $sites = [];
+        foreach ($this->sites->activeForTenant($tenantId) as $site) {
+            $sites[(string) $site['name']] = (int) $site['id'];
+        }
+
+        return $this->tickets($ctx, $timezone, $categories, $sites, $staff);
+    }
+
+    /**
      * @param array<string, int> $teams
      * @return array<string, array{id: int, email: string, name: string}>
      */
@@ -226,8 +286,8 @@ final class GleeHotelDemoSeeder
                 'requester_phone' => $spec['phone'],
                 'subject' => $spec['subject'],
                 'description' => $spec['description'],
-                'category_id' => $categories[$spec['category']],
-                'site_id' => $sites[$spec['site']],
+                'category_id' => $categories[$spec['category']] ?? null,
+                'site_id' => $sites[$spec['site']] ?? null,
                 'priority' => $spec['priority'],
             ];
 
@@ -241,7 +301,7 @@ final class GleeHotelDemoSeeder
             $created = $this->tickets->execute($ctx, $input);
             $reference = TicketReference::format((int) $created['number']);
             $row = $created['row'];
-            $assigneeId = $spec['assignee'] === null ? null : $staff[$spec['assignee']]['id'];
+            $assigneeId = $spec['assignee'] === null ? null : ($staff[$spec['assignee']]['id'] ?? null);
 
             if ($assigneeId !== null) {
                 $detail = $this->work->assign($ctx, $reference, [

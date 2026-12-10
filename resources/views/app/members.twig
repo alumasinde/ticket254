@@ -18,6 +18,7 @@
         <p class="field-hint">If email delivery is not configured, copy this link and send it to the invitee directly.</p>
         <div class="link-row">
             <input class="readonly" type="text" value="{{ invitation_url }}" readonly aria-label="Invitation link">
+            <button class="button button-compact" type="button" data-copy="{{ invitation_url }}" data-copy-message="Invitation link copied">Copy</button>
         </div>
     </section>
 {% endif %}
@@ -49,7 +50,7 @@
                                     <span class="ticket-requester">{{ member.email }}</span>
                                 </td>
                                 <td data-label="Role">
-                                    <form class="role-form" method="post" action="{{ route('members.update', {userId: member.id}) }}">
+                                    <form class="role-form inline-autosave" method="post" action="{{ route('members.update', {userId: member.id}) }}" data-autosubmit>
                                         {{ csrf_field() }}
                                         <input type="hidden" name="_method" value="PATCH">
                                         <select name="role" aria-label="Role for {{ member.name }}">
@@ -57,7 +58,7 @@
                                                 <option value="{{ option.code }}"{{ member.role == option.code ? ' selected' : '' }}>{{ option.name }}</option>
                                             {% endfor %}
                                         </select>
-                                        <button class="link-button" type="submit">Save</button>
+                                        <noscript><button class="link-button" type="submit">Save</button></noscript>
                                     </form>
                                 </td>
                                 <td data-label="Status">
@@ -79,7 +80,7 @@
                                 <td data-label="Actions">
                                     <div class="row-actions">
                                         {% if member.status == 'active' %}
-                                            <form method="post" action="{{ route('members.update', {userId: member.id}) }}">
+                                            <form method="post" action="{{ route('members.update', {userId: member.id}) }}" data-confirm="{{ member.name }} will not be able to sign in to this workspace until you enable them again." data-confirm-title="Disable {{ member.name }}?" data-confirm-ok="Disable" data-confirm-tone="danger">
                                                 {{ csrf_field() }}
                                                 <input type="hidden" name="_method" value="PATCH">
                                                 <input type="hidden" name="status" value="disabled">
@@ -93,7 +94,7 @@
                                                 <button class="link-button" type="submit">Enable</button>
                                             </form>
                                         {% endif %}
-                                        <form method="post" action="{{ route('members.remove', {userId: member.id}) }}">
+                                        <form method="post" action="{{ route('members.remove', {userId: member.id}) }}" data-confirm="{{ member.name }} loses access to this workspace. Their ticket history is kept." data-confirm-title="Remove {{ member.name }}?" data-confirm-ok="Remove member" data-confirm-tone="danger">
                                             {{ csrf_field() }}
                                             <input type="hidden" name="_method" value="DELETE">
                                             <button class="link-button danger" type="submit"{{ member.id == user.id ? ' disabled' : '' }}>Remove</button>
@@ -133,7 +134,7 @@
                                         {{ csrf_field() }}
                                         <button class="link-button" type="submit">Resend</button>
                                     </form>
-                                    <form method="post" action="{{ route('invitations.revoke', {id: invitation.id}) }}">
+                                    <form method="post" action="{{ route('invitations.revoke', {id: invitation.id}) }}" data-confirm="The invitation link for {{ invitation.email }} stops working." data-confirm-title="Revoke invitation?" data-confirm-ok="Revoke" data-confirm-tone="danger">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="_method" value="DELETE">
                                         <button class="link-button danger" type="submit">Revoke</button>

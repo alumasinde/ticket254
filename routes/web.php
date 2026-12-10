@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Router;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Workspace\AuditController;
 use App\Http\Controllers\Workspace\DirectoryController;
@@ -34,6 +35,13 @@ $router->post('/login', [AuthController::class, 'login'])
 $router->post('/logout', [AuthController::class, 'logout'])
     ->name('logout')
     ->middleware(['auth', 'csrf']);
+
+$router->get('/demo', [DemoController::class, 'show'])
+    ->name('demo.show');
+
+$router->post('/demo', [DemoController::class, 'start'])
+    ->name('demo.start')
+    ->middleware('csrf');
 
 $router->group(['prefix' => '/app', 'middleware' => ['auth', 'tenant']], function (Router $router): void {
     $router->get('', [WorkspaceHomeController::class, 'index'])->name('app.home');

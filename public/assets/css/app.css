@@ -66,7 +66,7 @@
     overflow: auto;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #eeece4;
+    background: var(--paper-deep);
     color: var(--danger);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     font-size: 0.8rem;
@@ -89,7 +89,7 @@
 
 .app-bar {
     border-bottom: 1px solid var(--rule);
-    background: #fbfaf6;
+    background: var(--surface);
 }
 
 .app-bar-inner {
@@ -132,7 +132,7 @@
 }
 
 .app-nav a:hover {
-    background: #eeece4;
+    background: var(--paper-deep);
     color: var(--ink);
 }
 
@@ -202,7 +202,7 @@
     padding: 1rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #fbfaf6;
+    background: var(--surface);
 }
 
 .filters-row {
@@ -260,7 +260,7 @@
     overflow-x: auto;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #fbfaf6;
+    background: var(--surface);
 }
 
 .ticket-table {
@@ -292,7 +292,7 @@
 }
 
 .ticket-table tbody tr:hover {
-    background: #f3f1ea;
+    background: var(--hover);
 }
 
 .ticket-subject {
@@ -326,7 +326,7 @@
     padding: 2.5rem 1.25rem;
     border: 1px dashed var(--rule);
     border-radius: var(--radius);
-    background: #fbfaf6;
+    background: var(--surface);
     text-align: center;
 }
 
@@ -515,11 +515,11 @@
         padding: 0.85rem;
         border: 1px solid var(--rule);
         border-radius: var(--radius);
-        background: #fbfaf6;
+        background: var(--surface);
     }
 
     .ticket-table tbody tr:hover {
-        background: #fbfaf6;
+        background: var(--surface);
     }
 
     .ticket-table td {
@@ -634,7 +634,7 @@
     padding: 0.55rem 0.65rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #f3f1ea;
+    background: var(--hover);
     color: var(--ink);
     font: inherit;
     font-size: 0.82rem;
@@ -651,7 +651,7 @@
     padding: 4px;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #ffffff;
+    background: var(--surface-raised);
 }
 
 .share-block .button {
@@ -757,7 +757,7 @@ fieldset.field legend {
 }
 
 .period-bar a:hover {
-    background: #eeece4;
+    background: var(--paper-deep);
     color: var(--ink);
 }
 
@@ -779,13 +779,13 @@ fieldset.field legend {
     padding: 0.85rem 0.95rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #fbfaf6;
+    background: var(--surface);
     color: var(--ink);
     text-decoration: none;
 }
 
 a.stat:hover {
-    background: #f3f1ea;
+    background: var(--hover);
 }
 
 .stat-label {
@@ -813,13 +813,13 @@ a.stat:hover {
 }
 
 .stat-warn {
-    border-color: #ecd4a6;
-    background: #fdf7ea;
+    border-color: var(--warning-line);
+    background: var(--warning-soft);
 }
 
 .stat-danger {
-    border-color: #dcc3bd;
-    background: #fbf1ef;
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
 }
 
 .stat-danger .stat-value {
@@ -883,21 +883,21 @@ a.stat:hover {
 }
 
 .badge-reason-overdue {
-    border-color: #dcc3bd;
-    background: #f7ece9;
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
     color: var(--danger);
 }
 
 .badge-reason-unassigned {
-    border-color: #ecd4a6;
-    background: #fdf1dc;
-    color: #7a4b09;
+    border-color: var(--warning-line);
+    background: var(--warning-soft);
+    color: var(--warning);
 }
 
 .badge-reason-no_first_response {
-    border-color: #ded8c4;
-    background: #f1eee4;
-    color: #5d5744;
+    border-color: var(--neutral-line);
+    background: var(--neutral-soft);
+    color: var(--neutral-text);
 }
 
 .status-strip {
@@ -1025,7 +1025,7 @@ a.stat:hover {
     padding: 0.15rem 0.2rem 0.15rem 0.5rem;
     border: 1px solid var(--rule);
     border-radius: 999px;
-    background: #f3f1ea;
+    background: var(--hover);
     font-size: 0.79rem;
 }
 
@@ -1047,7 +1047,7 @@ a.stat:hover {
 }
 
 .chip-remove:hover {
-    background: #e4ded1;
+    background: var(--rule-strong);
     color: var(--danger);
 }
 
@@ -1074,7 +1074,7 @@ a.stat:hover {
     padding: 0.2rem 0.35rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #ffffff;
+    background: var(--surface-raised);
     color: var(--ink);
     font: inherit;
     font-size: 0.82rem;
@@ -1085,13 +1085,13 @@ a.stat:hover {
 }
 
 button.danger:hover {
-    color: #6d2117;
+    color: var(--danger-hover);
 }
 
 .invite-link-panel {
     margin-bottom: 1rem;
-    border-color: #c4d6c8;
-    background: #f4f8f4;
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
 }
 
 .attachment-form {
@@ -1141,7 +1141,7 @@ button.danger:hover {
     overflow-x: auto;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: #f3f1ea;
+    background: var(--hover);
     color: var(--ink);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     font-size: 0.76rem;
@@ -1390,6 +1390,7 @@ button.danger:hover {
 
 .sidebar-link[aria-current="page"] {
     background: var(--sidebar-active);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
     color: #ffffff;
     font-weight: 600;
 }
@@ -1421,8 +1422,7 @@ button.danger:hover {
 
 .sidebar-footer {
     margin-top: auto;
-    padding: 14px;
-    border-top: 1px solid var(--sidebar-line);
+    padding: 10px 14px 14px;
 }
 
 .sidebar-public {
@@ -1492,7 +1492,9 @@ button.danger:hover {
     margin-left: var(--sidebar-w);
     padding: 10px 28px;
     border-bottom: 1px solid var(--rule);
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .nav-toggle {
@@ -1511,7 +1513,7 @@ button.danger:hover {
 }
 
 .nav-toggle:hover {
-    background: #eeece4;
+    background: var(--paper-deep);
 }
 
 .nav-toggle .icon {
@@ -1542,20 +1544,22 @@ button.danger:hover {
     width: 100%;
     height: 38px;
     padding: 0 12px 0 36px;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: #f2f0e9;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--input-bg);
     color: var(--ink);
     font: inherit;
     font-size: 0.85rem;
+    transition: border-color 140ms ease, background 140ms ease;
 }
 
 .topbar-search input::placeholder {
-    color: #8a948d;
+    color: var(--faint);
 }
 
 .topbar-search input:focus {
-    background: #ffffff;
+    border-color: var(--rule-strong);
+    background: var(--surface-raised);
 }
 
 .topbar-spacer {
@@ -1601,7 +1605,23 @@ button.danger:hover {
 
 .user-menu-trigger:hover,
 .user-menu[open] .user-menu-trigger {
-    background: #eeece4;
+    background: var(--paper-deep);
+}
+
+.theme-toggle {
+    position: relative;
+}
+
+.theme-toggle .theme-icon-dark {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon-light {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon-dark {
+    display: block;
 }
 
 .avatar {
@@ -1659,8 +1679,8 @@ button.danger:hover {
     padding: 6px;
     border: 1px solid var(--rule);
     border-radius: var(--radius-lg);
-    background: #ffffff;
-    box-shadow: 0 12px 24px rgba(31, 42, 36, 0.08);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-md);
 }
 
 .user-menu-head {
@@ -1701,7 +1721,7 @@ button.danger:hover {
 
 .user-menu-panel a:hover,
 .user-menu-signout:hover {
-    background: #f3f1ea;
+    background: var(--hover);
 }
 
 .user-menu-panel .icon {
@@ -1725,7 +1745,7 @@ button.danger:hover {
     position: fixed;
     inset: 0;
     z-index: 45;
-    background: rgba(9, 22, 14, 0.46);
+    background: var(--scrim);
 }
 
 .app-body.nav-open .nav-scrim {
@@ -1792,8 +1812,7 @@ button.danger:hover {
 .dash-period-metric {
     display: grid;
     gap: 1px;
-    padding-right: 14px;
-    border-right: 1px solid var(--rule);
+    padding-right: 4px;
 }
 
 .dash-period-label {
@@ -1829,7 +1848,7 @@ button.danger:hover {
 }
 
 .dash-period-links a:hover {
-    background: #f1efe8;
+    background: var(--hover);
     color: var(--ink);
 }
 
@@ -1860,8 +1879,8 @@ button.danger:hover {
 }
 
 a.dash-stat:hover {
-    border-color: #c6c9c0;
-    background: #ffffff;
+    border-color: var(--rule-strong);
+    background: var(--surface-raised);
 }
 
 .dash-stat-icon {
@@ -1879,17 +1898,17 @@ a.dash-stat:hover {
 }
 
 .dash-stat-open {
-    background: #e8eef7;
-    color: #23456f;
+    background: var(--info-soft);
+    color: var(--info);
 }
 
 .dash-stat-warn {
-    background: #fdf1dc;
-    color: #7a4b09;
+    background: var(--warning-soft);
+    color: var(--warning);
 }
 
 .dash-stat-danger {
-    background: #f7ece9;
+    background: var(--danger-soft);
     color: var(--danger);
 }
 
@@ -1958,8 +1977,7 @@ a.dash-stat:hover {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--rule);
+    padding: 16px 18px 10px;
 }
 
 .dash-panel-head h2 {
@@ -1994,8 +2012,7 @@ a.dash-stat:hover {
 
 .dash-table th {
     padding: 8px 14px;
-    border-bottom: 1px solid var(--rule);
-    background: #f7f5ef;
+    background: var(--surface-tint);
     color: var(--muted);
     font-size: 0.65rem;
     font-weight: 650;
@@ -2016,7 +2033,7 @@ a.dash-stat:hover {
 }
 
 .dash-table tbody tr:hover {
-    background: #f7f5ef;
+    background: var(--surface-tint);
 }
 
 .dash-table .ticket-subject {
@@ -2047,7 +2064,7 @@ a.dash-stat:hover {
 }
 
 .ticket-meta-dot {
-    color: #b4b1a7;
+    color: var(--faint);
 }
 
 .owner-chip {
@@ -2135,7 +2152,7 @@ a.dash-stat:hover {
 }
 
 .quick-action:hover {
-    background: #f3f1ea;
+    background: var(--hover);
 }
 
 .quick-icon {
@@ -2145,8 +2162,8 @@ a.dash-stat:hover {
     width: 32px;
     height: 32px;
     border-radius: 6px;
-    background: #eeece4;
-    color: #4c5b52;
+    background: var(--paper-deep);
+    color: var(--muted);
 }
 
 .quick-icon .icon {
@@ -2160,13 +2177,13 @@ a.dash-stat:hover {
 }
 
 .quick-icon-invite {
-    background: #e8eef7;
-    color: #23456f;
+    background: var(--info-soft);
+    color: var(--info);
 }
 
 .quick-icon-team {
-    background: #fdf1dc;
-    color: #7a4b09;
+    background: var(--warning-soft);
+    color: var(--warning);
 }
 
 .quick-action-text {
@@ -2205,11 +2222,11 @@ a.dash-stat:hover {
 }
 
 .recent-item + .recent-item {
-    border-top: 1px solid #ebe8df;
+    border-top: 1px solid var(--rule);
 }
 
 .recent-item:hover {
-    background: #f3f1ea;
+    background: var(--hover);
 }
 
 .recent-body {
@@ -2265,14 +2282,14 @@ a.dash-stat:hover {
     padding: 9px 11px;
     border: 1px solid var(--rule);
     border-radius: 6px;
-    background: #fbfaf6;
+    background: var(--surface);
     color: var(--ink);
     text-decoration: none;
 }
 
 .status-pill:hover {
-    border-color: #c9c6bb;
-    background: #f3f1ea;
+    border-color: var(--rule-strong);
+    background: var(--hover);
 }
 
 .status-pill .badge {
@@ -2390,7 +2407,7 @@ a.dash-stat:hover {
         display: block;
         margin-bottom: 6px;
         padding: 0 0 8px;
-        border-bottom: 1px solid #ebe8df;
+        border-bottom: 1px solid var(--rule);
     }
 
     .dash-table td[data-label="Ticket"]::before,

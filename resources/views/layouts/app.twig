@@ -2,6 +2,7 @@
 
 {% block styles %}
 <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/ux.css') }}">
 {% endblock %}
 
 {% block body_class %}app-body{% endblock %}
@@ -29,6 +30,20 @@
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></symbol>
     <symbol id="i-life-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m4.9 4.9 4.4 4.4"/><path d="m14.7 14.7 4.4 4.4"/><path d="m14.7 9.3 4.4-4.4"/><path d="m9.3 14.7-4.4 4.4"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M7 15h10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5"/><path d="M12 19.5V22"/><path d="m4.9 4.9 1.8 1.8"/><path d="m17.3 17.3 1.8 1.8"/><path d="M2 12h2.5"/><path d="M19.5 12H22"/><path d="m4.9 19.1 1.8-1.8"/><path d="m17.3 6.7 1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.5 8.5 0 1 0 10.6 10.6Z"/></symbol>
 </svg>
 
 <div class="nav-scrim" data-nav-scrim></div>
@@ -58,8 +73,6 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Workspace sections">
-        <p class="sidebar-section">Workspace</p>
-
         <a class="sidebar-link" href="{{ route('app.home') }}"{{ nav == 'workspace' ? ' aria-current="page"' : '' }}>
             <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
             <span>Dashboard</span>
@@ -151,7 +164,8 @@
         <form class="topbar-search" method="get" action="{{ route('tickets.index') }}" role="search">
             <label class="visually-hidden" for="top-search">Search tickets</label>
             <svg class="icon topbar-search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input id="top-search" name="q" type="search" maxlength="120" placeholder="Search tickets, requesters, references">
+            <input id="top-search" name="q" type="search" maxlength="120" placeholder="Search tickets, requesters, references" autocomplete="off">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </form>
     {% else %}
         <span class="topbar-spacer"></span>
@@ -159,11 +173,21 @@
 
     <div class="topbar-actions">
         {% if can('tickets.create') %}
-            <a class="button button-compact topbar-new" href="{{ route('tickets.create') }}">
+            <a class="button button-compact topbar-new" href="{{ route('tickets.create') }}" data-shortcut="n">
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
                 <span class="topbar-new-label">New ticket</span>
             </a>
         {% endif %}
+
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle title="Switch theme" aria-label="Switch between light and dark theme">
+            <svg class="icon theme-icon-light" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="icon theme-icon-dark" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+
+        <button class="icon-btn topbar-help" type="button" data-dialog-open="shortcut-help" title="Keyboard shortcuts (?)">
+            <svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+            <span class="visually-hidden">Keyboard shortcuts</span>
+        </button>
 
         <details class="user-menu">
             <summary class="user-menu-trigger">
@@ -195,7 +219,7 @@
                     </a>
                 {% endif %}
 
-                <form method="post" action="{{ route('logout') }}">
+                <form method="post" action="{{ route('logout') }}" data-no-swap>
                     {{ csrf_field() }}
                     <button class="user-menu-signout" type="submit">
                         <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>
@@ -207,7 +231,32 @@
     </div>
 </header>
 
+<dialog class="sheet sheet-sm" id="shortcut-help" aria-labelledby="shortcut-help-title">
+    <div class="sheet-head">
+        <h2 id="shortcut-help-title">Keyboard shortcuts</h2>
+        <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+    </div>
+    <dl class="shortcut-list">
+        <dt><kbd>/</kbd></dt><dd>Search tickets</dd>
+        <dt><kbd>N</kbd></dt><dd>New ticket</dd>
+        <dt><kbd>A</kbd></dt><dd>Assign the open ticket to me</dd>
+        <dt><kbd>R</kbd></dt><dd>Main status action (Resolve / Start work)</dd>
+        <dt><kbd>E</kbd></dt><dd>Edit the open ticket</dd>
+        <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Send the message you are typing</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close menus and dialogs</dd>
+        <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+    </dl>
+</dialog>
+
 <script src="{{ asset('assets/js/app.js') }}" defer></script>
 {% endblock %}
 
 {% block main_class %}app-main{% endblock %}
+
+{% block extra_flash %}
+    {% if errors is defined and errors %}
+        <p class="flash flash-error" role="alert">{{ errors|length == 1 ? errors|first : 'Please fix the highlighted fields.' }}</p>
+    {% endif %}
+{% endblock %}

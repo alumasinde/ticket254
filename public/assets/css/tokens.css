@@ -1,11 +1,52 @@
 /* Design tokens — the only :root in the system. */
 
+/* Self-hosted variable fonts, latin + latin-ext subsets. */
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/inter-var-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/inter-var-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Sora";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("../fonts/sora-var-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Sora";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("../fonts/sora-var-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     /* Surfaces */
     --paper: #f6f5ef;
     --paper-deep: #eeece4;
     --surface: #fbfaf6;
     --surface-raised: #ffffff;
+    --surface-tint: #f7f5ef;
+    --hover: #f1efe8;
+    --input-bg: #f2f0e9;
 
     /* Text */
     --ink: #1e2a23;
@@ -19,10 +60,13 @@
 
     /* Brand */
     --accent: #14532d;
+    --accent-bright: #1a7340;
     --accent-hover: #0f3f23;
     --accent-press: #0b3019;
     --accent-soft: #e3ece5;
     --accent-line: #c4d6c8;
+    --accent-on: #ffffff;
+    --gold: #c89b3c;
 
     /* Feedback */
     --danger: #8a2c1f;
@@ -31,6 +75,36 @@
     --danger-line: #e2c7c0;
     --warning: #7a4b09;
     --warning-soft: #fdf1dc;
+    --warning-line: #ecd4a6;
+    --info: #23456f;
+    --info-soft: #e8eef7;
+    --info-line: #c9d6e6;
+    --neutral-soft: #f1eee4;
+    --neutral-line: #ded8c4;
+    --neutral-text: #5d5744;
+    --purple: #45336f;
+    --purple-soft: #ece9f6;
+    --purple-line: #d4cdea;
+    --gray-soft: #f0f0ec;
+    --gray-line: #d6d6cf;
+    --gray-text: #57574f;
+
+    /* Page chrome */
+    --page-bg: linear-gradient(180deg, #faf8f1 0%, #f4f2e9 34rem, #eeebe0 100%);
+    --page-dot: rgba(20, 83, 45, 0.05);
+    --header-bg: rgba(250, 248, 241, 0.8);
+    --btn-grad: linear-gradient(180deg, #1f8147, var(--accent-hover));
+    --scrim: rgba(9, 22, 14, 0.46);
+    --ring-warning: rgba(184, 149, 47, 0.18);
+    --ring-danger: rgba(138, 44, 31, 0.12);
+
+    /* Status */
+    --st-open: #3b6aa6;
+    --st-assigned: #6d55b0;
+    --st-progress: #c98a16;
+    --st-pending: #9b927a;
+    --st-resolved: #2f7d4c;
+    --st-closed: #77776f;
 
     /* Workspace shell */
     --sidebar-w: 248px;
@@ -50,7 +124,8 @@
     --brand-accent: #9dc4aa;
 
     /* Type */
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Sora", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
@@ -76,15 +151,16 @@
 
     /* Radii */
     --radius-sm: 5px;
-    --radius: 6px;
-    --radius-lg: 8px;
-    --radius-xl: 12px;
+    --radius: 7px;
+    --radius-lg: 10px;
+    --radius-xl: 16px;
     --radius-pill: 999px;
 
     /* Elevation */
     --shadow-xs: 0 1px 2px rgba(16, 42, 29, 0.06);
     --shadow-sm: 0 1px 3px rgba(16, 42, 29, 0.08), 0 1px 2px rgba(16, 42, 29, 0.04);
-    --shadow-md: 0 10px 28px -16px rgba(16, 42, 29, 0.28);
+    --shadow-md: 0 12px 32px -18px rgba(16, 42, 29, 0.3);
+    --shadow-lg: 0 28px 64px -28px rgba(16, 42, 29, 0.38);
 
     /* Layout */
     --max: 960px;
@@ -95,4 +171,104 @@
 
     /* Focus */
     --focus-ring: 0 0 0 3px rgba(20, 83, 45, 0.14);
+
+    color-scheme: light;
+}
+
+/* Dark theme — applied with <html data-theme="dark">. */
+
+[data-theme="dark"] {
+    /* Surfaces */
+    --paper: #101512;
+    --paper-deep: #141a16;
+    --surface: #161c18;
+    --surface-raised: #1c231e;
+    --surface-tint: #1a211c;
+    --hover: #202822;
+    --input-bg: #131a15;
+
+    /* Text */
+    --ink: #e5ebe7;
+    --ink-soft: #c1cbc4;
+    --muted: #93a198;
+    --faint: #68776e;
+
+    /* Lines */
+    --rule: #27302a;
+    --rule-strong: #3a453d;
+
+    /* Brand */
+    --accent: #4aab72;
+    --accent-bright: #5cc385;
+    --accent-hover: #6cce92;
+    --accent-press: #3d9160;
+    --accent-soft: #1a2c21;
+    --accent-line: #2d4a37;
+    --accent-on: #0c1a11;
+    --gold: #cfa855;
+
+    /* Feedback */
+    --danger: #e0806f;
+    --danger-hover: #eb9a8b;
+    --danger-soft: #2c1a16;
+    --danger-line: #4d2c23;
+    --warning: #d9a75c;
+    --warning-soft: #2b2214;
+    --warning-line: #4d3d20;
+    --info: #8db4e0;
+    --info-soft: #1a2434;
+    --info-line: #2d3f5c;
+    --neutral-soft: #232720;
+    --neutral-line: #3b3f33;
+    --neutral-text: #aba593;
+    --purple: #b8a3e0;
+    --purple-soft: #262035;
+    --purple-line: #403656;
+    --gray-soft: #22261f;
+    --gray-line: #363a30;
+    --gray-text: #9f9b8d;
+
+    /* Page chrome */
+    --page-bg: linear-gradient(180deg, #131a15 0%, #101512 30rem, #0c110e 100%);
+    --page-dot: rgba(255, 255, 255, 0.035);
+    --header-bg: rgba(16, 21, 18, 0.78);
+    --btn-grad: linear-gradient(180deg, var(--accent-bright), var(--accent));
+    --scrim: rgba(0, 0, 0, 0.6);
+    --ring-warning: rgba(217, 167, 92, 0.24);
+    --ring-danger: rgba(224, 128, 111, 0.18);
+
+    /* Status */
+    --st-open: #6f9fd6;
+    --st-assigned: #9c82d6;
+    --st-progress: #e0ab45;
+    --st-pending: #aaa492;
+    --st-resolved: #55bd7f;
+    --st-closed: #8f8f85;
+
+    /* Workspace shell */
+    --sidebar-bg: #0b1a12;
+    --sidebar-raised: #122419;
+    --sidebar-active: #1a3325;
+    --sidebar-line: #1e3527;
+    --sidebar-text: #a9bdb1;
+    --sidebar-muted: #6d8476;
+
+    /* Auth brand panel */
+    --brand-deep: #0b1a12;
+    --brand-raised: #122419;
+    --brand-line: #223a2c;
+    --brand-ink: #e5efe8;
+    --brand-muted: #8ca695;
+    --brand-accent: #7fb894;
+
+    /* Elevation */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+    --shadow-lg: 0 28px 64px -28px rgba(0, 0, 0, 0.7);
+
+    /* Focus */
+    --focus-ring: 0 0 0 3px rgba(74, 171, 114, 0.28);
+
+    color-scheme: dark;
 }

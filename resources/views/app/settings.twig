@@ -18,6 +18,7 @@
 
             <div class="link-row">
                 <input class="readonly" type="text" value="{{ settings.public_form_url }}" readonly aria-label="Public request form link">
+                <button class="button button-quiet" type="button" data-copy="{{ settings.public_form_url }}" data-copy-message="Request link copied">Copy</button>
                 <a class="button button-quiet" href="{{ settings.public_form_url }}" target="_blank" rel="noopener">Open</a>
             </div>
 
@@ -91,6 +92,7 @@
             <h2>Private link</h2>
             <div class="link-row">
                 <input class="readonly" type="text" value="{{ settings.private_form_url }}" readonly aria-label="Private request form link">
+                <button class="button button-quiet" type="button" data-copy="{{ settings.private_form_url }}" data-copy-message="Private link copied">Copy</button>
             </div>
             <p class="field-hint">The private link always exists. It is only active while the link style is set to private.</p>
 
@@ -98,7 +100,7 @@
                 <img class="qr" src="{{ private_qr }}" alt="QR code for the private request form" width="120" height="120">
                 <div>
                     <p class="field-hint">Regenerating the key stops the old private link immediately.</p>
-                    <form method="post" action="{{ route('settings.regenerate') }}">
+                    <form method="post" action="{{ route('settings.regenerate') }}" data-confirm="Anyone using the current private link or QR code will need the new one." data-confirm-title="Regenerate the private key?" data-confirm-ok="Regenerate" data-confirm-tone="danger">
                         {{ csrf_field() }}
                         <button class="button button-quiet" type="submit">Regenerate private key</button>
                     </form>
@@ -110,7 +112,7 @@
     <div class="settings-column">
         <section class="panel">
             <h2>Workspace address</h2>
-            <form method="post" action="{{ route('settings.slug') }}">
+            <form method="post" action="{{ route('settings.slug') }}" data-confirm="Your public request address changes. Old links keep redirecting here." data-confirm-title="Change the workspace address?" data-confirm-ok="Change address">
                 {{ csrf_field() }}
                 <input type="hidden" name="_method" value="PATCH">
 

@@ -31,6 +31,7 @@ final class TicketWorkflowTest extends TestCase
         $ticket = $this->createTicketViaApi();
         $teamId = $this->teamId($fixture['tenant_id'], 'IT');
         $agent = $this->addMember($fixture['tenant_id'], 'agent', 'Brian', 'Kiptoo');
+        $this->joinTeam($fixture['tenant_id'], $teamId, $agent['user_id']);
 
         $response = $this->postJson('/api/v1/tickets/' . $ticket['reference'] . '/assign', [
             'version' => 1,
@@ -111,6 +112,37 @@ final class TicketWorkflowTest extends TestCase
             'priority' => 'high',
         ]);
         $this->assertSame(403, $priority->status());
+    }
+
+    public function test_assignment_enforces_the_team_membership_boundary(): void
+    {
+        $fixture = $this->registerWorkspaceFixture('Glee Hotel');
+        $itTeamId = $this->teamId($fixture['tenant_id'], 'IT');
+        $engineeringTeamId = $this->teamId($fixture['tenant_id'], 'Engineering');
+        $ticket = $this->createTicketViaApi(['team_id' => $itTeamId]);
+        $outsider = $this->addMember($fixture['tenant_id'], 'agent', 'Peter', 'Otieno');
+        $member = $this->addMember($fixture['tenant_id'], 'agent', 'Brian', 'Kiptoo');
+        $this->joinTeam($fixture['tenant_id'], $itTeamId, $member['user_id']);
+
+        $rejected = $this->postJson('/api/v1/tickets/' . $ticket['reference'] . '/assign', [
+            'version' => 1,
+            'assigned_user_id' => $outsider['user_id'],
+        ]);
+        $this->assertSame(422, $rejected->status(), $rejected->content());
+
+        $assigned = $this->postJson('/api/v1/tickets/' . $ticket['reference'] . '/assign', [
+            'version' => 1,
+            'assigned_user_id' => $member['user_id'],
+        ]);
+        $this->assertSame(200, $assigned->status(), $assigned->content());
+
+        $moved = $this->postJson('/api/v1/tickets/' . $ticket['reference'] . '/assign', [
+            'version' => 2,
+            'team_id' => $engineeringTeamId,
+        ]);
+        $this->assertSame(200, $moved->status(), $moved->content());
+        $this->assertSame($engineeringTeamId, $this->jsonBody($moved)['data']['team']['id']);
+        $this->assertNull($this->jsonBody($moved)['data']['assigned_user']);
     }
 
     public function test_invalid_transitions_are_rejected_with_the_allowed_statuses(): void
@@ -332,6 +364,7 @@ final class TicketWorkflowTest extends TestCase
         $ticket = $this->createTicketViaApi();
         $teamId = $this->teamId($fixture['tenant_id'], 'IT');
         $agent = $this->addMember($fixture['tenant_id'], 'agent', 'Brian', 'Kiptoo');
+        $this->joinTeam($fixture['tenant_id'], $teamId, $agent['user_id']);
 
         $assigned = $this->postJson('/api/v1/tickets/' . $ticket['reference'] . '/assign', [
             'version' => 1,
@@ -405,13 +438,14 @@ final class TicketWorkflowTest extends TestCase
         $reference = $ticket['reference'];
         $teamId = $this->teamId($fixture['tenant_id'], 'IT');
         $agent = $this->addMember($fixture['tenant_id'], 'agent', 'Brian', 'Kiptoo');
+        $this->joinTeam($fixture['tenant_id'], $teamId, $agent['user_id']);
 
         $page = $this->get('/app/tickets/' . $reference);
         $this->assertSame(200, $page->status());
         $this->assertStringContainsString('Save assignment', $page->content());
-        $this->assertStringContainsString('Update status', $page->content());
+        $this->assertStringContainsString('name="status"', $page->content());
         $this->assertStringContainsString('Update priority', $page->content());
-        $this->assertStringContainsString('Post message', $page->content());
+        $this->assertStringContainsString('data-composer', $page->content());
         $this->assertStringContainsString('First reply', $page->content());
         $this->assertStringContainsString('Not yet', $page->content());
 
@@ -468,8 +502,8 @@ final class TicketWorkflowTest extends TestCase
         $content = $page->content();
 
         $this->assertStringContainsString('Assign to me', $content);
-        $this->assertStringContainsString('Update status', $content);
-        $this->assertStringContainsString('Post message', $content);
+        $this->assertStringContainsString('name="status"', $content);
+        $this->assertStringContainsString('data-composer', $content);
         $this->assertStringNotContainsString('Save assignment', $content);
         $this->assertStringNotContainsString('Update priority', $content);
         $this->assertStringNotContainsString('Edit ticket', $content);

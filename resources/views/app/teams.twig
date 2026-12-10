@@ -25,8 +25,10 @@
                                     {% if team.status == 'archived' %}<span class="badge">Archived</span>{% endif %}
                                 </p>
                             </div>
+                            <div class="row-actions">
                             {% if team.status == 'active' %}
-                                <form method="post" action="{{ route('teams.archive', {id: team.id}) }}">
+                                <button class="link-button edit-toggle" type="button" data-toggle-target="edit-team-{{ team.id }}" aria-expanded="false" aria-controls="edit-team-{{ team.id }}">Rename</button>
+                                <form method="post" action="{{ route('teams.archive', {id: team.id}) }}" data-confirm="{{ team.name }} stops receiving new tickets. You can restore it later." data-confirm-title="Archive {{ team.name }}?" data-confirm-ok="Archive" data-confirm-tone="danger">
                                     {{ csrf_field() }}
                                     <input type="hidden" name="_method" value="DELETE">
                                     <button class="link-button danger" type="submit">Archive</button>
@@ -39,10 +41,11 @@
                                     <button class="link-button" type="submit">Restore</button>
                                 </form>
                             {% endif %}
+                            </div>
                         </div>
 
                         {% if team.status == 'active' %}
-                            <form class="inline-form" method="post" action="{{ route('teams.update', {id: team.id}) }}">
+                            <form class="inline-form" id="edit-team-{{ team.id }}" method="post" action="{{ route('teams.update', {id: team.id}) }}"{{ errors.name is defined and old('team_id') == team.id ? '' : ' hidden' }}>
                                 {{ csrf_field() }}
                                 <input type="hidden" name="_method" value="PATCH">
                                 <input type="hidden" name="team_id" value="{{ team.id }}">
@@ -70,7 +73,7 @@
                                         {% for member in team.members %}
                                             <li>
                                                 <span>{{ member.name }}</span>
-                                                <form method="post" action="{{ route('teams.members.delete', {id: team.id, userId: member.id}) }}">
+                                                <form method="post" action="{{ route('teams.members.delete', {id: team.id, userId: member.id}) }}" data-confirm="{{ member.name }} will no longer see {{ team.name }} tickets." data-confirm-title="Remove from {{ team.name }}?" data-confirm-ok="Remove">
                                                     {{ csrf_field() }}
                                                     <input type="hidden" name="_method" value="DELETE">
                                                     <button class="chip-remove" type="submit" aria-label="Remove {{ member.name }} from {{ team.name }}">×</button>

@@ -87,6 +87,13 @@ final class TicketController extends WorkspaceController
         $result = $this->createTicket->execute($context, $request->validated());
         $reference = TicketReference::format($result['number']);
 
+        // Agents only see tickets in their own teams — routing the new ticket
+        // elsewhere must not drop them onto a page they cannot open.
+        if (!$this->access->canView($context, $result['row'])) {
+            return redirect(route('tickets.index'))
+                ->with('success', "Ticket {$reference} created and sent to the routed team.");
+        }
+
         return redirect(route('tickets.show', ['ref' => $reference]))
             ->with('success', "Ticket {$reference} created.");
     }
@@ -117,7 +124,9 @@ final class TicketController extends WorkspaceController
             'categories' => $this->categories->all($context),
             'sites' => $this->sites->all($context),
             'teams' => $this->teams->all($context),
-            'members' => $this->memberships->activeMembersForTenant($context->tenantId),
+            'members' => $detail['row']['team_id'] === null
+                ? $this->memberships->activeMembersForTenant($context->tenantId)
+                : $this->memberships->activeMembersForTeam($context->tenantId, (int) $detail['row']['team_id']),
             'priorities' => $this->references->priorities(),
             'allowed_statuses' => $allowedStatuses,
         ], 'tickets');

@@ -1,0 +1,84 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}Try the demo — {{ config('app.name') }}{% endblock %}
+
+{% block header %}
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="wordmark" href="{{ route('home') }}">{{ config('app.name') }}</a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('login') }}">Sign in</a>
+            <a class="button site-nav-cta" href="{{ route('register') }}">Create a workspace</a>
+        </nav>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="demo-hero" data-reveal>
+    <p class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Live demo — Glee Hotel</p>
+    <h1>Click around a real workspace.</h1>
+    <p class="lede">
+        Glee Hotel runs on {{ config('app.name') }} — 3 sites, 6 staff and a
+        queue of real-looking tickets. Pick a role and you are signed straight
+        in. No password, no sign-up.
+    </p>
+
+    {% if errors.role is defined %}
+        <div class="alert" role="alert"><p>{{ errors.role }}</p></div>
+    {% endif %}
+
+    {% if tenant %}
+        <div class="demo-roles">
+            {% for key, role in roles %}
+            <form method="post" action="{{ route('demo.start') }}" class="demo-role-form">
+                {{ csrf_field() }}
+                <input type="hidden" name="role" value="{{ key }}">
+                <button class="demo-role" type="submit">
+                    <span class="demo-role-name">{{ role.name }}</span>
+                    <span class="demo-role-person">Signed in as {{ role.person }}</span>
+                    <span class="demo-role-blurb">{{ role.blurb }}</span>
+                    <span class="demo-role-go">Enter the workspace<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+
+        <p class="demo-note">
+            Demo data resets every 24 hours — logins and sessions stay untouched.
+            {% if request_url %}Want the requester side? <a href="{{ request_url }}">Open the public request form</a>.{% endif %}
+        </p>
+    {% else %}
+        <div class="alert" role="alert">
+            <p>The demo workspace is not ready yet. Try again in a moment.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="site-footer-brand">
+            <span class="wordmark">{{ config('app.name') }}</span>
+            <span class="site-footer-tag">Requests, not WhatsApp scrollback.</span>
+        </div>
+        <nav class="site-footer-col" aria-label="Product">
+            <span class="site-footer-head">Product</span>
+            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('demo.show') }}">Live demo</a>
+        </nav>
+        <nav class="site-footer-col" aria-label="Account">
+            <span class="site-footer-head">Account</span>
+            <a href="{{ route('login') }}">Sign in</a>
+            <a href="{{ route('register') }}">Create a workspace</a>
+        </nav>
+        <span class="site-footer-note">HudumaDesk · Nairobi, Kenya</span>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('assets/js/public.js') }}" defer></script>
+{% endblock %}

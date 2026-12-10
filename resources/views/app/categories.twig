@@ -31,8 +31,10 @@
                                         {{ category.default_priority_label ? category.default_priority_label : 'No default priority' }}
                                     </p>
                                 </div>
+                                <div class="row-actions">
                                 {% if category.status == 'active' %}
-                                    <form method="post" action="{{ route('categories.archive', {id: category.id}) }}">
+                                    <button class="link-button edit-toggle" type="button" data-toggle-target="edit-category-{{ category.id }}" aria-expanded="false" aria-controls="edit-category-{{ category.id }}">Edit</button>
+                                    <form method="post" action="{{ route('categories.archive', {id: category.id}) }}" data-confirm="{{ category.name }} will be hidden from new tickets. Existing tickets keep it. You can restore it later." data-confirm-title="Archive {{ category.name }}?" data-confirm-ok="Archive" data-confirm-tone="danger">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="_method" value="DELETE">
                                         <button class="link-button danger" type="submit">Archive</button>
@@ -45,9 +47,10 @@
                                         <button class="link-button" type="submit">Restore</button>
                                     </form>
                                 {% endif %}
+                                </div>
                             </div>
 
-                            <form class="inline-form" method="post" action="{{ route('categories.update', {id: category.id}) }}">
+                            <form class="inline-form" id="edit-category-{{ category.id }}" method="post" action="{{ route('categories.update', {id: category.id}) }}" hidden>
                                 {{ csrf_field() }}
                                 <input type="hidden" name="_method" value="PATCH">
                                 <div class="field">
@@ -97,8 +100,10 @@
                                     <h3>{{ site.name }}</h3>
                                     <p class="muted">{{ site.address ? site.address : 'No address' }} · {{ site.team_count }} team{{ site.team_count == 1 ? '' : 's' }}</p>
                                 </div>
+                                <div class="row-actions">
                                 {% if site.status == 'active' %}
-                                    <form method="post" action="{{ route('sites.archive', {id: site.id}) }}">
+                                    <button class="link-button edit-toggle" type="button" data-toggle-target="edit-site-{{ site.id }}" aria-expanded="false" aria-controls="edit-site-{{ site.id }}">Edit</button>
+                                    <form method="post" action="{{ route('sites.archive', {id: site.id}) }}" data-confirm="{{ site.name }} will be hidden from new tickets. Existing tickets keep it. You can restore it later." data-confirm-title="Archive {{ site.name }}?" data-confirm-ok="Archive" data-confirm-tone="danger">
                                         {{ csrf_field() }}
                                         <input type="hidden" name="_method" value="DELETE">
                                         <button class="link-button danger" type="submit">Archive</button>
@@ -111,9 +116,10 @@
                                         <button class="link-button" type="submit">Restore</button>
                                     </form>
                                 {% endif %}
+                                </div>
                             </div>
 
-                            <form class="inline-form" method="post" action="{{ route('sites.update', {id: site.id}) }}">
+                            <form class="inline-form" id="edit-site-{{ site.id }}" method="post" action="{{ route('sites.update', {id: site.id}) }}" hidden>
                                 {{ csrf_field() }}
                                 <input type="hidden" name="_method" value="PATCH">
                                 <div class="field">

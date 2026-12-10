@@ -90,6 +90,7 @@
 .auth-brand-headline {
     margin: 0;
     color: #ffffff;
+    font-family: var(--font-display);
     font-size: clamp(2rem, 3vw, 2.75rem);
     font-weight: 600;
     letter-spacing: -0.035em;
@@ -274,7 +275,7 @@
     z-index: 1;
     width: 17px;
     height: 17px;
-    color: #7d8880;
+    color: var(--faint);
     pointer-events: none;
     transform: translateY(-50%);
     transition: color 0.15s ease;
@@ -303,7 +304,7 @@
 
 .auth-input input:hover,
 .auth-input select:hover {
-    border-color: #b5b3a8;
+    border-color: var(--rule-strong);
 }
 
 .auth-input:focus-within .auth-input-icon {
@@ -335,7 +336,7 @@
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: #6f7a72;
+    color: var(--muted);
     cursor: pointer;
     transform: translateY(-50%);
 }
@@ -379,7 +380,7 @@
 .auth-input.is-invalid input:focus,
 .auth-input.is-invalid select:focus {
     border-color: var(--danger);
-    box-shadow: 0 0 0 3px rgba(138, 44, 31, 0.12);
+    box-shadow: 0 0 0 3px var(--ring-danger);
 }
 
 .auth-field .field-hint {
@@ -416,7 +417,7 @@
 }
 
 .auth-input-group:hover {
-    border-color: #b5b3a8;
+    border-color: var(--rule-strong);
 }
 
 .auth-input-group .auth-input-icon {
@@ -466,7 +467,7 @@
 
 .auth-input-group.is-invalid:focus-within {
     border-color: var(--danger);
-    box-shadow: 0 0 0 3px rgba(138, 44, 31, 0.12);
+    box-shadow: 0 0 0 3px var(--ring-danger);
 }
 
 /* Submit and footer links */
