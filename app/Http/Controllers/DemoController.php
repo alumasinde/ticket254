@@ -17,19 +17,19 @@ final class DemoController
         'owner' => [
             'mailbox' => 'owner',
             'name' => 'Workspace owner',
-            'person' => 'Amina Otieno',
+            'person' => 'Peter Achieng',
             'blurb' => 'Full control: the queue, members and invitations, workspace settings and the audit log.',
         ],
         'admin' => [
-            'mailbox' => 'brian.kiptoo',
+            'mailbox' => 'nancy.wanjala',
             'name' => 'Administrator',
-            'person' => 'Brian Kiptoo',
+            'person' => 'Nancy Wanjala',
             'blurb' => 'Runs the operation: assigns work, manages teams, sites and categories.',
         ],
         'agent' => [
-            'mailbox' => 'wanjiku.mwangi',
+            'mailbox' => 'mercy.moraa',
             'name' => 'Agent',
-            'person' => 'Wanjiku Mwangi',
+            'person' => 'Mercy Moraa',
             'blurb' => 'Works the queue: replies to requesters, updates statuses, attaches files.',
         ],
     ];
@@ -89,7 +89,7 @@ final class DemoController
 
         return redirect(route('app.home'))->with(
             'success',
-            'Exploring the Glee Hotel demo as ' . $role['person'] . ' — ' . strtolower($role['name']) . '. Demo data resets every 24 hours.',
+            'Exploring the Demo Company workspace as ' . $role['person'] . ' — ' . strtolower($role['name']) . '. Demo data resets every 24 hours.',
         );
     }
 }

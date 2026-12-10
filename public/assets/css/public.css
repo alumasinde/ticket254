@@ -45,8 +45,7 @@
     width: 10px;
     height: 10px;
     border-radius: 3.5px;
-    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    background: var(--accent);
 }
 
 .site-nav {
@@ -90,7 +89,7 @@
     content: "";
     position: absolute;
     inset: -3.5rem -8rem 30%;
-    background-image: radial-gradient(rgba(20, 83, 45, 0.16) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(23, 43, 77, 0.11) 1px, transparent 1px);
     background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 90%);
     mask-image: linear-gradient(to bottom, black 30%, transparent 90%);
@@ -103,9 +102,7 @@
     inset: -6rem -10rem auto;
     height: 32rem;
     background:
-        radial-gradient(42% 52% at 22% 10%, rgba(20, 83, 45, 0.1), transparent 70%),
-        radial-gradient(38% 48% at 80% 6%, rgba(200, 155, 60, 0.14), transparent 70%),
-        radial-gradient(55% 62% at 50% 30%, rgba(26, 115, 64, 0.09), transparent 72%);
+        radial-gradient(48% 55% at 50% 12%, rgba(49, 95, 159, 0.07), transparent 72%);
     pointer-events: none;
 }
 
@@ -129,10 +126,7 @@
 }
 
 .hero h1 em {
-    background: linear-gradient(100deg, var(--accent) 15%, var(--accent-bright) 85%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent);
     font-style: normal;
 }
 
@@ -161,8 +155,7 @@
     padding: 0.32rem 0.85rem;
     border: 1px solid var(--accent-line);
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, var(--surface-tint), var(--accent-soft));
-    box-shadow: var(--shadow-xs);
+    background: var(--accent-soft);
     color: var(--accent);
     font-size: 0.72rem;
     font-weight: 650;
@@ -235,13 +228,13 @@ html.js .features .feature:nth-child(3n) {
 
 .button:not(.button-quiet) {
     border-color: var(--accent-press);
-    background: linear-gradient(180deg, var(--accent-bright), var(--accent));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--shadow-xs);
+    background: var(--accent);
+    box-shadow: var(--shadow-xs);
 }
 
 .button:not(.button-quiet):hover {
     border-color: var(--accent-press);
-    background: var(--btn-grad);
+    background: var(--accent-hover);
 }
 
 .button-quiet {
@@ -483,15 +476,15 @@ html.js .features .feature:nth-child(3n) {
 
 @keyframes tm-pulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(20, 83, 45, 0.35);
+        box-shadow: 0 0 0 0 rgba(49, 95, 159, 0.35);
     }
 
     70% {
-        box-shadow: 0 0 0 7px rgba(20, 83, 45, 0);
+        box-shadow: 0 0 0 7px rgba(49, 95, 159, 0);
     }
 
     100% {
-        box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
+        box-shadow: 0 0 0 0 rgba(49, 95, 159, 0);
     }
 }
 
@@ -510,10 +503,7 @@ html.js .features .feature:nth-child(3n) {
 
 .stat-num {
     display: block;
-    background: linear-gradient(115deg, var(--accent) 20%, var(--accent-bright));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent);
     font-family: var(--font-display);
     font-size: clamp(1.9rem, 4vw, 2.6rem);
     font-weight: 700;
@@ -590,7 +580,7 @@ html.js .features .feature:nth-child(3n) {
     margin-bottom: 0.8rem;
     border: 1px solid var(--accent-line);
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, var(--surface-tint), var(--accent-soft));
+    background: var(--accent-soft);
     color: var(--accent);
     font-size: 0.8rem;
     font-weight: 700;
@@ -652,7 +642,7 @@ html.js .features .feature:nth-child(3n) {
     margin-bottom: 0.85rem;
     border: 1px solid var(--accent-line);
     border-radius: var(--radius-lg);
-    background: linear-gradient(160deg, var(--surface-tint), var(--accent-soft));
+    background: var(--accent-soft);
     box-shadow: var(--shadow-xs);
     color: var(--accent);
     transition: transform 180ms ease;
@@ -942,25 +932,9 @@ html.js .features .feature:nth-child(3n) {
     margin-top: clamp(3.5rem, 9vh, 6rem);
     padding: clamp(2rem, 5vw, 3.25rem);
     border-radius: var(--radius-xl);
-    background: linear-gradient(135deg, #173a29 0%, var(--sidebar-bg) 55%, #0c1f15 100%);
+    background: var(--brand-deep);
     box-shadow: var(--shadow-lg);
     color: var(--sidebar-text);
-}
-
-.closing::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(75% 130% at 18% 0%, rgba(157, 196, 170, 0.16), transparent 62%);
-    pointer-events: none;
-}
-
-.closing::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(45% 65% at 88% 95%, rgba(200, 155, 60, 0.14), transparent 65%);
-    pointer-events: none;
 }
 
 .closing > * {
@@ -982,25 +956,23 @@ html.js .features .feature:nth-child(3n) {
 }
 
 .closing .button {
-    border-color: var(--brand-accent);
-    background: var(--brand-accent);
+    border-color: var(--surface-raised);
+    background: var(--surface-raised);
     color: var(--brand-deep);
 }
 
 .closing .button:hover {
-    border-color: #b8d8c2;
-    background: #b8d8c2;
+    border-color: var(--accent-soft);
+    background: var(--accent-soft);
 }
 
-/* Marketing footer — full-bleed dark band */
+/* Marketing footer — quiet light band */
 
 .site-footer {
     margin-top: clamp(2rem, 6vh, 4rem);
-    border-top: 1px solid var(--sidebar-line);
-    background:
-        radial-gradient(70% 120% at 15% 0%, rgba(157, 196, 170, 0.12), transparent 60%),
-        linear-gradient(160deg, #153626 0%, var(--sidebar-bg) 55%, #0a1c13 100%);
-    color: var(--sidebar-text);
+    border-top: 1px solid var(--rule);
+    background: var(--surface-raised);
+    color: var(--muted);
     font-size: 0.85rem;
 }
 
@@ -1020,12 +992,12 @@ html.js .features .feature:nth-child(3n) {
 }
 
 .site-footer .wordmark {
-    color: var(--brand-ink);
+    color: var(--ink);
 }
 
 .site-footer-tag {
     max-width: 26ch;
-    color: var(--sidebar-muted);
+    color: var(--muted);
     font-size: 0.85rem;
 }
 
@@ -1036,7 +1008,7 @@ html.js .features .feature:nth-child(3n) {
 }
 
 .site-footer-head {
-    color: var(--sidebar-muted);
+    color: var(--faint);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -1044,20 +1016,20 @@ html.js .features .feature:nth-child(3n) {
 }
 
 .site-footer-col a {
-    color: var(--sidebar-text);
+    color: var(--muted);
     text-decoration: none;
     transition: color 140ms ease;
 }
 
 .site-footer-col a:hover {
-    color: #ffffff;
+    color: var(--ink);
 }
 
 .site-footer-note {
     grid-column: 1 / -1;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--sidebar-line);
-    color: var(--sidebar-muted);
+    border-top: 1px solid var(--rule);
+    color: var(--faint);
     font-size: 0.78rem;
 }
 

@@ -199,8 +199,8 @@ kbd {
     z-index: 200;
     width: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-bright));
-    box-shadow: 0 0 8px rgba(20, 83, 45, 0.35);
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(49, 95, 159, 0.3);
     opacity: 0;
     pointer-events: none;
 }
@@ -243,10 +243,10 @@ kbd {
     padding: 11px 10px 11px 12px;
     border: 1px solid var(--rule);
     border-radius: 10px;
-    background: #1e2a23;
+    background: #172b4d;
     color: #f3f6f3;
     font-size: 0.88rem;
-    box-shadow: 0 12px 30px -12px rgba(16, 42, 29, 0.45);
+    box-shadow: 0 12px 30px -12px rgba(23, 43, 77, 0.4);
     opacity: 0;
     transform: translateY(10px) scale(0.98);
     transition: opacity 180ms ease, transform 180ms ease;
@@ -265,19 +265,19 @@ kbd {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #3f9a63;
+    background: #58b183;
     color: var(--accent-on);
     font-size: 0.75rem;
     font-weight: 700;
 }
 
 .toast-error {
-    background: #4a1810;
-    border-color: #6d2117;
+    background: #371d1b;
+    border-color: #8f1b12;
 }
 
 .toast-error .toast-icon {
-    background: #d4533f;
+    background: #e4837a;
 }
 
 .toast-text {
@@ -1457,7 +1457,7 @@ dialog.sheet:target:not([open]) {
 
 .priority-opt-low input:checked + span { border-color: var(--gray-line); background: var(--gray-soft); color: var(--gray-text); }
 .priority-opt-normal input:checked + span { border-color: var(--info-line); background: var(--info-soft); color: var(--info); }
-.priority-opt-high input:checked + span { border-color: var(--warning-line); background: var(--warning-soft); color: var(--warning); }
+.priority-opt-high input:checked + span { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber); }
 .priority-opt-urgent input:checked + span { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
 
 .due-row {

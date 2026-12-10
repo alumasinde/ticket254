@@ -49,7 +49,132 @@ final class DashboardService
                 $this->repository->needsAttention($ctx),
             ),
             'recent' => array_map(TicketPresenter::summary(...), $this->repository->recent($ctx)),
+            'status_segments' => $this->statusSegments($counts),
+            'activity' => $this->activity($ctx, $ctx->timezone),
         ];
+    }
+
+    /**
+     * Donut segments for the queue-by-status panel. The viewBox trick is a
+     * radius of ~15.9155 so the circumference is exactly 100 — percentages
+     * map straight onto stroke-dasharray.
+     *
+     * @param array<string, int> $counts
+     * @return list<array{code: string, label: string, count: int, pct: float, offset: float}>
+     */
+    private function statusSegments(array $counts): array
+    {
+        $defs = [
+            'open' => 'Open',
+            'assigned' => 'Assigned',
+            'in_progress' => 'In progress',
+            'pending' => 'Pending',
+            'resolved' => 'Resolved',
+            'closed' => 'Closed',
+        ];
+
+        $total = 0;
+        foreach ($defs as $code => $_) {
+            $total += $counts[$code] ?? 0;
+        }
+
+        if ($total === 0) {
+            return [];
+        }
+
+        $segments = [];
+        $cumulative = 0.0;
+
+        foreach ($defs as $code => $label) {
+            $n = $counts[$code] ?? 0;
+            if ($n === 0) {
+                continue;
+            }
+
+            $pct = round($n / $total * 100, 2);
+            $offset = 25.0 - $cumulative;
+            if ($offset < 0) {
+                $offset += 100;
+            }
+
+            $segments[] = [
+                'code' => $code,
+                'label' => $label,
+                'count' => $n,
+                'pct' => $pct,
+                'offset' => round($offset, 2),
+            ];
+            $cumulative += $pct;
+        }
+
+        return $segments;
+    }
+
+    /**
+     * Tickets created vs resolved per local day over the last 7 days, with
+     * bar geometry precomputed for a 350x136 SVG viewBox.
+     *
+     * @return array{days: list<array<string, mixed>>, max: int}
+     */
+    private function activity(TenantContext $ctx, string $timezone): array
+    {
+        try {
+            $zone = new DateTimeZone($timezone);
+        } catch (Exception) {
+            $zone = new DateTimeZone('UTC');
+        }
+
+        $utc = new DateTimeZone('UTC');
+        $now = new DateTimeImmutable('now', $zone);
+        $start = (new DateTimeImmutable('today', $zone))->modify('-6 days');
+        $fromUtc = $start->setTimezone($utc)->format('Y-m-d H:i:s');
+        $toUtc = $now->setTimezone($utc)->format('Y-m-d H:i:s');
+
+        $days = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $start->modify('+' . $i . ' days');
+            $days[$day->format('Y-m-d')] = [
+                'label' => $day->format('D'),
+                'title' => $day->format('D j M'),
+                'created' => 0,
+                'resolved' => 0,
+            ];
+        }
+
+        foreach ($this->repository->activityRows($ctx, $fromUtc, $toUtc) as $row) {
+            $createdDay = (new DateTimeImmutable($row['created_at'] . ' UTC'))
+                ->setTimezone($zone)->format('Y-m-d');
+            if (isset($days[$createdDay])) {
+                $days[$createdDay]['created']++;
+            }
+
+            if ($row['resolved_at'] !== null) {
+                $resolvedDay = (new DateTimeImmutable($row['resolved_at'] . ' UTC'))
+                    ->setTimezone($zone)->format('Y-m-d');
+                if (isset($days[$resolvedDay])) {
+                    $days[$resolvedDay]['resolved']++;
+                }
+            }
+        }
+
+        $days = array_values($days);
+        $max = 0;
+        foreach ($days as $d) {
+            $max = max($max, $d['created'], $d['resolved']);
+        }
+
+        foreach ($days as $i => &$d) {
+            $d['c_x'] = $i * 50 + 7;
+            $d['r_x'] = $i * 50 + 28;
+            $d['t_x'] = $i * 50 + 25;
+            $d['c_h'] = $max > 0 ? round($d['created'] / $max * 96, 1) : 0.0;
+            $d['r_h'] = $max > 0 ? round($d['resolved'] / $max * 96, 1) : 0.0;
+            $d['c_y'] = round(104 - $d['c_h'], 1);
+            $d['r_y'] = round(104 - $d['r_h'], 1);
+        }
+        unset($d);
+
+        return ['days' => $days, 'max' => $max];
     }
 
     /**

@@ -16,7 +16,7 @@ use Throwable;
  */
 final class DemoResetter
 {
-    public const SLUG = 'glee-hotel-demo';
+    public const SLUG = 'demo-company';
 
     private const MAX_AGE_SECONDS = 86400;
 

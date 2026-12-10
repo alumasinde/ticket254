@@ -654,6 +654,48 @@
             }
         });
 
+        // Collapsible sidebar groups. The server opens the group for the active
+        // section; an explicit user toggle is remembered in localStorage.
+        qsa('[data-collapse-toggle]', root).forEach(function (btn) {
+            var panel = document.getElementById(btn.getAttribute('data-collapse-toggle'));
+            if (!panel) {
+                return;
+            }
+
+            var key = 'hd-collapse:' + panel.id;
+            var saved = null;
+            try {
+                saved = window.localStorage.getItem(key);
+            } catch (e) {
+                /* storage blocked */
+            }
+
+            if (saved === '1' && panel.hidden) {
+                panel.hidden = false;
+                btn.setAttribute('aria-expanded', 'true');
+            } else if (saved === '0' && !panel.hidden) {
+                panel.hidden = true;
+                btn.setAttribute('aria-expanded', 'false');
+            }
+
+            btn.addEventListener('click', function () {
+                panel.hidden = !panel.hidden;
+                btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+                try {
+                    window.localStorage.setItem(key, panel.hidden ? '0' : '1');
+                } catch (e) {
+                    /* storage blocked */
+                }
+            });
+        });
+
+        // Highlight the sidebar subnav entry matching the current URL.
+        qsa('.sidebar-subnav a', root).forEach(function (link) {
+            if (link.pathname === window.location.pathname && link.search === window.location.search) {
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+
         // Drop zones: choosing or dropping a file uploads it immediately.
         qsa('[data-dropzone]', root).forEach(function (zone) {
             var input = qs('input[type=file]', zone);

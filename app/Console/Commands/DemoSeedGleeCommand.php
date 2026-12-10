@@ -20,7 +20,7 @@ final class DemoSeedGleeCommand extends Command
 
     public function description(): string
     {
-        return 'Seed the Glee Hotel pilot workspace (--email= --password= --slug=).';
+        return 'Seed the Demo Company pilot workspace (--email= --password= --slug=).';
     }
 
     public function handle(array $arguments): int
@@ -32,7 +32,7 @@ final class DemoSeedGleeCommand extends Command
         ]);
 
         fwrite(STDOUT, sprintf(
-            "workspace=Glee Hotel slug=%s owner=%s password=%s%s\n",
+            "workspace=Demo Company slug=%s owner=%s password=%s%s\n",
             $result['slug'],
             $result['owner_email'],
             $result['password'],

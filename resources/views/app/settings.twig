@@ -3,6 +3,11 @@
 {% block title %}Settings — {{ workspace.name }}{% endblock %}
 
 {% block content %}
+{# Open the tab that owns any validation errors; otherwise start on Share. #}
+{% set workspace_error = errors.slug is defined or errors.name is defined or errors.timezone is defined or errors.contact_email is defined or errors.contact_phone is defined %}
+{% set rules_error = errors.mode is defined or errors.allowed_email_domains is defined %}
+{% set settings_tab = workspace_error ? 'workspace' : (rules_error ? 'rules' : 'share') %}
+
 <div class="page-head">
     <div>
         <p class="eyebrow">Settings</p>
@@ -11,26 +16,66 @@
     </div>
 </div>
 
-<div class="settings-grid">
-    <div class="settings-column">
-        <section class="panel">
-            <h2>Public request link</h2>
+<div class="tabs" role="tablist" data-tabs="settings">
+    <button class="tab" id="tab-share" role="tab" type="button" aria-selected="{{ settings_tab == 'share' ? 'true' : 'false' }}" aria-controls="panel-share">
+        Share
+    </button>
+    <button class="tab" id="tab-rules" role="tab" type="button" aria-selected="{{ settings_tab == 'rules' ? 'true' : 'false' }}" aria-controls="panel-rules">
+        Form rules
+    </button>
+    <button class="tab" id="tab-workspace" role="tab" type="button" aria-selected="{{ settings_tab == 'workspace' ? 'true' : 'false' }}" aria-controls="panel-workspace">
+        Workspace
+    </button>
+</div>
 
-            <div class="link-row">
-                <input class="readonly" type="text" value="{{ settings.public_form_url }}" readonly aria-label="Public request form link">
-                <button class="button button-quiet" type="button" data-copy="{{ settings.public_form_url }}" data-copy-message="Request link copied">Copy</button>
-                <a class="button button-quiet" href="{{ settings.public_form_url }}" target="_blank" rel="noopener">Open</a>
-            </div>
+<div id="panel-share" role="tabpanel" aria-labelledby="tab-share"{{ settings_tab != 'share' ? ' hidden' : '' }}>
+    <div class="settings-grid">
+        <div class="settings-column">
+            <section class="panel">
+                <h2>Public request link</h2>
 
-            <div class="share-block">
-                <img class="qr" src="{{ qr }}" alt="QR code for the public request form" width="160" height="160">
-                <div>
-                    <p class="field-hint">Print the QR code or post it at reception. It opens the form on a phone camera.</p>
-                    <a class="button button-quiet" href="{{ whatsapp }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+                <div class="link-row">
+                    <input class="readonly" type="text" value="{{ settings.public_form_url }}" readonly aria-label="Public request form link">
+                    <button class="button button-quiet" type="button" data-copy="{{ settings.public_form_url }}" data-copy-message="Request link copied">Copy</button>
+                    <a class="button button-quiet" href="{{ settings.public_form_url }}" target="_blank" rel="noopener">Open</a>
                 </div>
-            </div>
-        </section>
 
+                <div class="share-block">
+                    <img class="qr" src="{{ qr }}" alt="QR code for the public request form" width="160" height="160">
+                    <div>
+                        <p class="field-hint">Print the QR code or post it at reception. It opens the form on a phone camera.</p>
+                        <a class="button button-quiet" href="{{ whatsapp }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="settings-column">
+            <section class="panel">
+                <h2>Private link</h2>
+                <div class="link-row">
+                    <input class="readonly" type="text" value="{{ settings.private_form_url }}" readonly aria-label="Private request form link">
+                    <button class="button button-quiet" type="button" data-copy="{{ settings.private_form_url }}" data-copy-message="Private link copied">Copy</button>
+                </div>
+                <p class="field-hint">The private link always exists. It is only active while the link style is set to private.</p>
+
+                <div class="share-block">
+                    <img class="qr" src="{{ private_qr }}" alt="QR code for the private request form" width="120" height="120">
+                    <div>
+                        <p class="field-hint">Regenerating the key stops the old private link immediately.</p>
+                        <form method="post" action="{{ route('settings.regenerate') }}" data-confirm="Anyone using the current private link or QR code will need the new one." data-confirm-title="Regenerate the private key?" data-confirm-ok="Regenerate" data-confirm-tone="danger">
+                            {{ csrf_field() }}
+                            <button class="button button-quiet" type="submit">Regenerate private key</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules"{{ settings_tab != 'rules' ? ' hidden' : '' }}>
+    <div class="settings-column settings-column-narrow">
         <section class="panel">
             <h2>Public form</h2>
 
@@ -87,88 +132,74 @@
                 </div>
             </form>
         </section>
-
-        <section class="panel">
-            <h2>Private link</h2>
-            <div class="link-row">
-                <input class="readonly" type="text" value="{{ settings.private_form_url }}" readonly aria-label="Private request form link">
-                <button class="button button-quiet" type="button" data-copy="{{ settings.private_form_url }}" data-copy-message="Private link copied">Copy</button>
-            </div>
-            <p class="field-hint">The private link always exists. It is only active while the link style is set to private.</p>
-
-            <div class="share-block">
-                <img class="qr" src="{{ private_qr }}" alt="QR code for the private request form" width="120" height="120">
-                <div>
-                    <p class="field-hint">Regenerating the key stops the old private link immediately.</p>
-                    <form method="post" action="{{ route('settings.regenerate') }}" data-confirm="Anyone using the current private link or QR code will need the new one." data-confirm-title="Regenerate the private key?" data-confirm-ok="Regenerate" data-confirm-tone="danger">
-                        {{ csrf_field() }}
-                        <button class="button button-quiet" type="submit">Regenerate private key</button>
-                    </form>
-                </div>
-            </div>
-        </section>
     </div>
+</div>
 
-    <div class="settings-column">
-        <section class="panel">
-            <h2>Workspace address</h2>
-            <form method="post" action="{{ route('settings.slug') }}" data-confirm="Your public request address changes. Old links keep redirecting here." data-confirm-title="Change the workspace address?" data-confirm-ok="Change address">
-                {{ csrf_field() }}
-                <input type="hidden" name="_method" value="PATCH">
+<div id="panel-workspace" role="tabpanel" aria-labelledby="tab-workspace"{{ settings_tab != 'workspace' ? ' hidden' : '' }}>
+    <div class="settings-grid">
+        <div class="settings-column">
+            <section class="panel">
+                <h2>Workspace details</h2>
+                <form method="post" action="{{ route('settings.update') }}">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="_method" value="PATCH">
 
-                <div class="field">
-                    <label for="slug">Public slug</label>
-                    <input id="slug" name="slug" type="text" value="{{ old('slug', settings.slug) }}" maxlength="40" required>
-                    <p class="field-hint">Lowercase letters, numbers and single hyphens, 3–40 characters. Old links redirect here.</p>
-                    {% if errors.slug is defined %}<p class="field-error">{{ errors.slug }}</p>{% endif %}
-                </div>
+                    <div class="field">
+                        <label for="name">Workspace name</label>
+                        <input id="name" name="name" type="text" value="{{ old('name', settings.name) }}" maxlength="160" required>
+                        {% if errors.name is defined %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+                    </div>
 
-                <div class="form-actions">
-                    <button class="button" type="submit">Change address</button>
-                </div>
-            </form>
-        </section>
+                    <div class="field">
+                        <label for="timezone">Timezone</label>
+                        <select id="timezone" name="timezone">
+                            {% for timezone in timezones %}
+                                <option value="{{ timezone }}"{{ old('timezone', settings.timezone) == timezone ? ' selected' : '' }}>{{ timezone }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.timezone is defined %}<p class="field-error">{{ errors.timezone }}</p>{% endif %}
+                    </div>
 
-        <section class="panel">
-            <h2>Workspace details</h2>
-            <form method="post" action="{{ route('settings.update') }}">
-                {{ csrf_field() }}
-                <input type="hidden" name="_method" value="PATCH">
+                    <div class="field">
+                        <label for="contact_email">Contact email</label>
+                        <input id="contact_email" name="contact_email" type="email" value="{{ old('contact_email', settings.contact_email) }}" maxlength="254">
+                        <p class="field-hint">Requester replies go to the assignee, then to this address.</p>
+                        {% if errors.contact_email is defined %}<p class="field-error">{{ errors.contact_email }}</p>{% endif %}
+                    </div>
 
-                <div class="field">
-                    <label for="name">Workspace name</label>
-                    <input id="name" name="name" type="text" value="{{ old('name', settings.name) }}" maxlength="160" required>
-                    {% if errors.name is defined %}<p class="field-error">{{ errors.name }}</p>{% endif %}
-                </div>
+                    <div class="field">
+                        <label for="contact_phone">Contact phone <span class="optional">optional</span></label>
+                        <input id="contact_phone" name="contact_phone" type="tel" value="{{ old('contact_phone', settings.contact_phone) }}" maxlength="32">
+                        {% if errors.contact_phone is defined %}<p class="field-error">{{ errors.contact_phone }}</p>{% endif %}
+                    </div>
 
-                <div class="field">
-                    <label for="timezone">Timezone</label>
-                    <select id="timezone" name="timezone">
-                        {% for timezone in timezones %}
-                            <option value="{{ timezone }}"{{ old('timezone', settings.timezone) == timezone ? ' selected' : '' }}>{{ timezone }}</option>
-                        {% endfor %}
-                    </select>
-                    {% if errors.timezone is defined %}<p class="field-error">{{ errors.timezone }}</p>{% endif %}
-                </div>
+                    <div class="form-actions">
+                        <button class="button" type="submit">Save details</button>
+                    </div>
+                </form>
+            </section>
+        </div>
 
-                <div class="field">
-                    <label for="contact_email">Contact email</label>
-                    <input id="contact_email" name="contact_email" type="email" value="{{ old('contact_email', settings.contact_email) }}" maxlength="254">
-                    <p class="field-hint">Requester replies go to the assignee, then to this address.</p>
-                    {% if errors.contact_email is defined %}<p class="field-error">{{ errors.contact_email }}</p>{% endif %}
-                </div>
+        <div class="settings-column">
+            <section class="panel">
+                <h2>Workspace address</h2>
+                <form method="post" action="{{ route('settings.slug') }}" data-confirm="Your public request address changes. Old links keep redirecting here." data-confirm-title="Change the workspace address?" data-confirm-ok="Change address">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="_method" value="PATCH">
 
-                <div class="field">
-                    <label for="contact_phone">Contact phone <span class="optional">optional</span></label>
-                    <input id="contact_phone" name="contact_phone" type="tel" value="{{ old('contact_phone', settings.contact_phone) }}" maxlength="32">
-                    {% if errors.contact_phone is defined %}<p class="field-error">{{ errors.contact_phone }}</p>{% endif %}
-                </div>
+                    <div class="field">
+                        <label for="slug">Public slug</label>
+                        <input id="slug" name="slug" type="text" value="{{ old('slug', settings.slug) }}" maxlength="40" required>
+                        <p class="field-hint">Lowercase letters, numbers and single hyphens, 3–40 characters. Old links redirect here.</p>
+                        {% if errors.slug is defined %}<p class="field-error">{{ errors.slug }}</p>{% endif %}
+                    </div>
 
-                <div class="form-actions">
-                    <button class="button" type="submit">Save details</button>
-                </div>
-            </form>
-        </section>
+                    <div class="form-actions">
+                        <button class="button" type="submit">Change address</button>
+                    </div>
+                </form>
+            </section>
+        </div>
     </div>
 </div>
 {% endblock %}

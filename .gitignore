@@ -3,6 +3,7 @@
 /.phpunit.cache/
 /composer.phar
 
+/docs/screenshots/*
 /storage/logs/*
 !/storage/logs/.gitkeep
 /storage/cache/*

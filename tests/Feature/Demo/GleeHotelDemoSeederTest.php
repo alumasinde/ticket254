@@ -13,7 +13,7 @@ final class GleeHotelDemoSeederTest extends TestCase
 {
     use BuildsWorkspaces;
 
-    public function test_it_builds_a_complete_glee_hotel_workspace(): void
+    public function test_it_builds_a_complete_demo_company_workspace(): void
     {
         /** @var GleeHotelDemoSeeder $seeder */
         $seeder = $this->app->container()->get(GleeHotelDemoSeeder::class);
@@ -30,10 +30,10 @@ final class GleeHotelDemoSeederTest extends TestCase
         $this->assertSame($slug, $result['slug']);
         $this->assertSame($email, $result['owner_email']);
         $this->assertFalse($result['generated_password']);
-        $this->assertSame(6, $result['members']);
+        $this->assertSame(14, $result['members']);
         $this->assertSame(3, $result['sites']);
         $this->assertSame(14, $result['tickets']);
-        $this->assertCount(5, $result['staff']);
+        $this->assertCount(13, $result['staff']);
         $this->assertStringContainsString('/request/' . $slug, $result['public_url']);
 
         $tenantId = (int) $result['tenant_id'];
@@ -48,11 +48,11 @@ final class GleeHotelDemoSeederTest extends TestCase
             [$tenantId],
         );
 
-        $this->assertCount(6, $memberships);
+        $this->assertCount(14, $memberships);
         $roles = array_column($memberships, 'code');
         $this->assertSame(1, count(array_keys($roles, 'owner', true)));
         $this->assertSame(1, count(array_keys($roles, 'admin', true)));
-        $this->assertSame(4, count(array_keys($roles, 'agent', true)));
+        $this->assertSame(12, count(array_keys($roles, 'agent', true)));
 
         $ticketCount = $this->db()->table('tickets')->where('tenant_id', $tenantId)->count();
         $this->assertSame(14, $ticketCount);

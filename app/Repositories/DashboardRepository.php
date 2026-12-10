@@ -69,6 +69,26 @@ final class DashboardRepository
     }
 
     /**
+     * Raw created/resolved timestamps inside the window, bucketed per day
+     * by the service (named MySQL timezones are not reliably loaded).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function activityRows(TenantContext $ctx, string $fromUtc, string $toUtc): array
+    {
+        [$scope, $bindings] = $this->scope($ctx);
+
+        return $this->db->select(
+            'SELECT t.created_at, t.resolved_at FROM tickets t '
+            . 'INNER JOIN ticket_statuses st ON st.id = t.status_id'
+            . $scope
+            . ' AND (t.created_at BETWEEN ? AND ? '
+            . 'OR (t.resolved_at IS NOT NULL AND t.resolved_at BETWEEN ? AND ?))',
+            array_merge($bindings, [$fromUtc, $toUtc, $fromUtc, $toUtc]),
+        );
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function needsAttention(TenantContext $ctx, int $limit = 8): array

@@ -16,9 +16,11 @@
     <div class="dash-period">
         <div class="dash-period-metric">
             <span class="dash-period-label">Average resolution · {{ period_label }}</span>
-            <strong class="dash-period-value">
+            <strong class="dash-period-value"{{ avg is null ? ' title="No tickets resolved in this period"' : '' }}>
                 {% if avg is null %}
-                    —
+                    <span class="dash-period-na">N/A</span>
+                {% elseif avg < 1 %}
+                    {{ (avg * 60)|round }}m
                 {% elseif avg < 24 %}
                     {{ avg }}h
                 {% else %}
@@ -105,10 +107,11 @@
                             {% for ticket in dashboard.needs_attention %}
                                 <tr>
                                     <td data-label="Ticket">
-                                        <a class="ticket-subject" href="{{ route('tickets.show', {ref: ticket.reference}) }}">{{ ticket.subject }}</a>
+                                        <span class="ticket-cell-head">
+                                            <a class="ref-chip" href="{{ route('tickets.show', {ref: ticket.reference}) }}">{{ ticket.reference }}</a>
+                                            <a class="ticket-subject" href="{{ route('tickets.show', {ref: ticket.reference}) }}">{{ ticket.subject }}</a>
+                                        </span>
                                         <span class="ticket-meta-line">
-                                            <a class="reference" href="{{ route('tickets.show', {ref: ticket.reference}) }}">{{ ticket.reference }}</a>
-                                            <span class="ticket-meta-dot">·</span>
                                             <span>{{ ticket.team ? ticket.team.name : 'No team' }}</span>
                                             <span class="ticket-meta-dot">·</span>
                                             <span class="badge priority-{{ ticket.priority.code }}">{{ ticket.priority.label }}</span>
@@ -166,31 +169,90 @@
                 <span class="tag">Active {{ dashboard.counts.active }}</span>
             </div>
 
-            <div class="status-grid">
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'open'}) }}">
-                    <span class="badge status-open">Open</span>
-                    <span class="status-pill-count">{{ dashboard.counts.open }}</span>
-                </a>
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'assigned'}) }}">
-                    <span class="badge status-assigned">Assigned</span>
-                    <span class="status-pill-count">{{ dashboard.counts.assigned }}</span>
-                </a>
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'in_progress'}) }}">
-                    <span class="badge status-in_progress">In progress</span>
-                    <span class="status-pill-count">{{ dashboard.counts.in_progress }}</span>
-                </a>
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'pending'}) }}">
-                    <span class="badge status-pending">Pending</span>
-                    <span class="status-pill-count">{{ dashboard.counts.pending }}</span>
-                </a>
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'resolved'}) }}">
-                    <span class="badge status-resolved">Resolved</span>
-                    <span class="status-pill-count">{{ dashboard.counts.resolved }}</span>
-                </a>
-                <a class="status-pill" href="{{ route('tickets.index', {status: 'closed'}) }}">
-                    <span class="badge status-closed">Closed</span>
-                    <span class="status-pill-count">{{ dashboard.counts.closed }}</span>
-                </a>
+            <div class="status-chart">
+                {% if dashboard.status_segments %}
+                    <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Tickets by status">
+                        <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+                        {% for seg in dashboard.status_segments %}
+                            <circle class="seg seg-{{ seg.code }}" cx="21" cy="21" r="15.9155"
+                                stroke-dasharray="{{ seg.pct }} {{ (100 - seg.pct)|round(2) }}"
+                                stroke-dashoffset="{{ seg.offset }}">
+                                <title>{{ seg.label }} — {{ seg.count }}</title>
+                            </circle>
+                        {% endfor %}
+                        <text class="donut-total" x="21" y="19.8">{{ dashboard.counts.active }}</text>
+                        <text class="donut-sub" x="21" y="25.2">active</text>
+                    </svg>
+                {% endif %}
+
+                <div class="status-grid">
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'open'}) }}">
+                        <span class="badge status-open">Open</span>
+                        <span class="status-pill-count">{{ dashboard.counts.open }}</span>
+                    </a>
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'assigned'}) }}">
+                        <span class="badge status-assigned">Assigned</span>
+                        <span class="status-pill-count">{{ dashboard.counts.assigned }}</span>
+                    </a>
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'in_progress'}) }}">
+                        <span class="badge status-in_progress">In progress</span>
+                        <span class="status-pill-count">{{ dashboard.counts.in_progress }}</span>
+                    </a>
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'pending'}) }}">
+                        <span class="badge status-pending">Pending</span>
+                        <span class="status-pill-count">{{ dashboard.counts.pending }}</span>
+                    </a>
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'resolved'}) }}">
+                        <span class="badge status-resolved">Resolved</span>
+                        <span class="status-pill-count">{{ dashboard.counts.resolved }}</span>
+                    </a>
+                    <a class="status-pill" href="{{ route('tickets.index', {status: 'closed'}) }}">
+                        <span class="badge status-closed">Closed</span>
+                        <span class="status-pill-count">{{ dashboard.counts.closed }}</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="dash-panel" aria-labelledby="activity-title">
+            <div class="dash-panel-head">
+                <h2 id="activity-title">Activity · last 7 days</h2>
+                <span class="activity-legend" aria-hidden="true">
+                    <span class="legend-key"><span class="legend-dot dot-created"></span>Created</span>
+                    <span class="legend-key"><span class="legend-dot dot-resolved"></span>Resolved</span>
+                </span>
+            </div>
+
+            <div class="activity-chart">
+                {% if dashboard.activity.max > 0 %}
+                    <svg viewBox="0 0 350 136" role="img" aria-label="Tickets created and resolved per day">
+                        <line class="grid" x1="4" y1="8" x2="346" y2="8"/>
+                        <line class="grid" x1="4" y1="56" x2="346" y2="56"/>
+                        <line class="grid-base" x1="4" y1="104" x2="346" y2="104"/>
+                        {% for d in dashboard.activity.days %}
+                            <g>
+                                <title>{{ d.title }} — {{ d.created }} created · {{ d.resolved }} resolved</title>
+                                {% if d.c_h > 0 %}
+                                    <rect class="bar bar-created" x="{{ d.c_x }}" y="{{ d.c_y }}" width="15" height="{{ d.c_h }}" rx="2"/>
+                                    <text class="bar-val" x="{{ d.c_x + 7.5 }}" y="{{ d.c_y - 3 }}">{{ d.created }}</text>
+                                {% endif %}
+                                {% if d.r_h > 0 %}
+                                    <rect class="bar bar-resolved" x="{{ d.r_x }}" y="{{ d.r_y }}" width="15" height="{{ d.r_h }}" rx="2"/>
+                                    <text class="bar-val" x="{{ d.r_x + 7.5 }}" y="{{ d.r_y - 3 }}">{{ d.resolved }}</text>
+                                {% endif %}
+                                <text class="bar-label" x="{{ d.t_x }}" y="118">{{ d.label }}</text>
+                            </g>
+                        {% endfor %}
+                    </svg>
+                {% else %}
+                    <div class="dash-empty">
+                        <span class="dash-empty-icon" aria-hidden="true">
+                            <svg class="icon"><use href="#i-ticket"/></svg>
+                        </span>
+                        <strong>No activity in the last 7 days</strong>
+                        <p>New and resolved tickets will chart here.</p>
+                    </div>
+                {% endif %}
             </div>
         </section>
     </div>
@@ -268,7 +330,7 @@
                             <span class="avatar avatar-sm" aria-hidden="true">{{ ticket.requester.name|first|upper }}</span>
                             <span class="recent-body">
                                 <span class="recent-subject">{{ ticket.subject }}</span>
-                                <span class="recent-meta">{{ ticket.reference }}</span>
+                                <span class="recent-meta"><span class="ref-chip">{{ ticket.reference }}</span></span>
                             </span>
                             <span class="recent-side">
                                 <span class="badge status-{{ ticket.status.code }}">{{ ticket.status.label }}</span>

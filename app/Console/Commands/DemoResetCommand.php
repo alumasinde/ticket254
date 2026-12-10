@@ -20,7 +20,7 @@ final class DemoResetCommand extends Command
 
     public function description(): string
     {
-        return 'Rebuild the Glee Hotel demo workspace data (accounts and logins are kept).';
+        return 'Rebuild the Demo Company workspace data (accounts and logins are kept).';
     }
 
     public function handle(array $arguments): int

@@ -1,8 +1,10 @@
 /* Theme: applied before first paint (loaded synchronously in <head>), toggled
    from the workspace topbar. Persists to localStorage; falls back to the OS
-   preference. CSP forbids inline scripts, so this file is the mechanism. */
+   preference. CSP forbids inline scripts, so this file is the mechanism.
+   Public pages (marketing, auth, requester views) are always light. */
 (function () {
     var STORAGE_KEY = 'hd-theme';
+    var themed = document.documentElement.hasAttribute('data-themable');
 
     function preferred() {
         try {
@@ -13,7 +15,7 @@
         }
     }
 
-    document.documentElement.dataset.theme = preferred();
+    document.documentElement.dataset.theme = themed ? preferred() : 'light';
 
     document.addEventListener('click', function (event) {
         var toggle = event.target.closest('[data-theme-toggle]');
