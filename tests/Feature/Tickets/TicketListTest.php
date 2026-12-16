@@ -165,6 +165,14 @@ final class TicketListTest extends TestCase
         $this->assertSame($tickets[1]['reference'], $byRequester['data'][0]['reference']);
     }
 
+    public function test_search_treats_like_wildcards_as_plain_text(): void
+    {
+        $this->seededWorkspace();
+
+        $this->assertCount(0, $this->listTicketsViaApi(['q' => '%'])['data']);
+        $this->assertCount(0, $this->listTicketsViaApi(['q' => '_'])['data']);
+    }
+
     public function test_created_date_filters_use_the_workspace_timezone(): void
     {
         [$fixture, $tickets] = $this->seededWorkspace();

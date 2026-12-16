@@ -68,14 +68,17 @@ final class PlatformRepository
 
         if (($filters['q'] ?? null) !== null && $filters['q'] !== '') {
             $conditions[] = '(t.name LIKE ? OR t.slug LIKE ?)';
-            $like = '%' . $filters['q'] . '%';
+            $like = \App\Support\Like::contains((string) $filters['q']);
             array_push($bindings, $like, $like);
         }
 
         return $this->db->select(
             $this->selectSql()
             . ' WHERE ' . implode(' AND ', $conditions)
-            . ' ORDER BY t.created_at DESC, t.id DESC',
+            . ' ORDER BY t.created_at DESC, t.id DESC'
+            // Each row runs several counting subqueries; never load every
+            // workspace on one page. Search narrows past the first page.
+            . ' LIMIT ' . max(1, min(500, (int) ($filters['limit'] ?? 200))),
             $bindings,
         );
     }
