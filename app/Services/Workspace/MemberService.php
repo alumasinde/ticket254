@@ -8,6 +8,7 @@ use App\Core\Exceptions\ForbiddenException;
 use App\Core\Exceptions\NotFoundException;
 use App\Core\Request;
 use App\Core\ValidationException;
+use App\Database\Database;
 use App\Repositories\MembershipRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
@@ -21,6 +22,7 @@ final class MemberService
         private readonly RoleRepository $roles,
         private readonly UserRepository $users,
         private readonly AuditLogger $audit,
+        private readonly Database $db,
     ) {
     }
 
@@ -53,7 +55,6 @@ final class MemberService
      */
     public function update(TenantContext $ctx, int $userId, array $input, Request $request): array
     {
-        $current = $this->membership($ctx, $userId);
         $hasRole = array_key_exists('role', $input);
         $hasStatus = array_key_exists('status', $input);
 
@@ -61,15 +62,22 @@ final class MemberService
             throw new ValidationException(['member' => 'Choose a role or status to change.']);
         }
 
-        if ($hasRole) {
-            $this->changeRole($ctx, $userId, $current, \App\Support\Input::text($input['role']), $request);
-        }
+        return $this->db->transaction(function () use ($ctx, $userId, $input, $hasRole, $hasStatus, $request): array {
+            // Lock the owner rows first, then read the member, so the owner check below
+            // sees any change another request committed while we waited.
+            $this->memberships->activeOwnerCount($ctx->tenantId);
+            $current = $this->membership($ctx, $userId);
 
-        if ($hasStatus) {
-            $this->changeStatus($ctx, $userId, $current, \App\Support\Input::text($input['status']), $request);
-        }
+            if ($hasRole) {
+                $this->changeRole($ctx, $userId, $current, \App\Support\Input::text($input['role']), $request);
+            }
 
-        return $this->view($this->membership($ctx, $userId));
+            if ($hasStatus) {
+                $this->changeStatus($ctx, $userId, $current, \App\Support\Input::text($input['status']), $request);
+            }
+
+            return $this->view($this->membership($ctx, $userId));
+        });
     }
 
     /**
@@ -80,20 +88,23 @@ final class MemberService
      */
     public function remove(TenantContext $ctx, int $userId, Request $request): array
     {
-        $current = $this->membership($ctx, $userId);
-        $this->guardOwnerChange($ctx, $userId, $current, 'remove');
+        return $this->db->transaction(function () use ($ctx, $userId, $request): array {
+            $this->memberships->activeOwnerCount($ctx->tenantId);
+            $current = $this->membership($ctx, $userId);
+            $this->guardOwnerChange($ctx, $userId, $current, 'remove');
 
-        if ((string) $current['membership_status'] === 'active') {
-            $this->memberships->updateStatus($ctx->tenantId, $userId, 'disabled');
-            $this->memberships->removeFromTeams($ctx->tenantId, $userId);
-            $this->users->incrementAuthVersion($userId);
-        }
+            if ((string) $current['membership_status'] === 'active') {
+                $this->memberships->updateStatus($ctx->tenantId, $userId, 'disabled');
+                $this->memberships->removeFromTeams($ctx->tenantId, $userId);
+                $this->users->incrementAuthVersion($userId);
+            }
 
-        $this->audit->record($request, $ctx->tenantId, $ctx->userId, 'member.removed', 'member', $userId, [
-            'role' => (string) $current['role_code'],
-        ]);
+            $this->audit->record($request, $ctx->tenantId, $ctx->userId, 'member.removed', 'member', $userId, [
+                'role' => (string) $current['role_code'],
+            ]);
 
-        return $this->view($this->membership($ctx, $userId));
+            return $this->view($this->membership($ctx, $userId));
+        });
     }
 
     /**

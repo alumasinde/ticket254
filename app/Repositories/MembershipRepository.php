@@ -194,13 +194,22 @@ final class MembershipRepository
             ->update($update);
     }
 
+    /**
+     * Counts active owners and locks their membership rows until the surrounding
+     * transaction ends, so two owners demoting or removing each other at the same
+     * moment cannot both pass the "at least one owner" check.
+     */
     public function activeOwnerCount(int $tenantId): int
     {
+        $ownerRoleId = (int) ($this->db->selectOne(
+            'SELECT id FROM roles WHERE code = ?',
+            ['owner'],
+        )['id'] ?? 0);
+
         return (int) ($this->db->selectOne(
-            'SELECT COUNT(*) AS aggregate FROM tenant_memberships tm '
-            . 'INNER JOIN roles r ON r.id = tm.role_id '
-            . 'WHERE tm.tenant_id = ? AND tm.status = ? AND r.code = ?',
-            [$tenantId, 'active', 'owner'],
+            'SELECT COUNT(*) AS aggregate FROM tenant_memberships '
+            . 'WHERE tenant_id = ? AND status = ? AND role_id = ? FOR UPDATE',
+            [$tenantId, 'active', $ownerRoleId],
         )['aggregate'] ?? 0);
     }
 
