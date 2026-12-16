@@ -89,6 +89,9 @@
     content: "";
     position: absolute;
     inset: -3.5rem -8rem 30%;
+    /* Never reach past the screen edge, or narrow screens scroll sideways.
+       The 9px leaves room for a desktop scrollbar, which 100vw includes. */
+    inset-inline: max(-8rem, calc(50% - 50vw + 9px));
     background-image: radial-gradient(rgba(23, 43, 77, 0.11) 1px, transparent 1px);
     background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 90%);
@@ -100,6 +103,7 @@
     content: "";
     position: absolute;
     inset: -6rem -10rem auto;
+    inset-inline: max(-10rem, calc(50% - 50vw + 9px));
     height: 32rem;
     background:
         radial-gradient(48% 55% at 50% 12%, rgba(49, 95, 159, 0.07), transparent 72%);
