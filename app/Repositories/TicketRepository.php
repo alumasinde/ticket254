@@ -170,14 +170,7 @@ final class TicketRepository
      */
     private function whereSql(TenantContext $ctx, TicketFilters $filters): array
     {
-        $conditions = ['t.tenant_id = ?'];
-        $bindings = [$ctx->tenantId];
-
-        if (!$ctx->can('tickets.view_all')) {
-            $conditions[] = '(t.assigned_user_id = ? OR t.team_id IN ('
-                . 'SELECT vtm.team_id FROM team_members vtm WHERE vtm.tenant_id = ? AND vtm.user_id = ?))';
-            array_push($bindings, $ctx->userId, $ctx->tenantId, $ctx->userId);
-        }
+        [$conditions, $bindings] = TicketVisibility::conditions($ctx);
 
         if ($filters->status !== null) {
             $conditions[] = 'st.code = ?';
@@ -223,7 +216,7 @@ final class TicketRepository
         }
 
         if ($filters->q !== null) {
-            $like = '%' . $filters->q . '%';
+            $like = \App\Support\Like::contains($filters->q);
             $number = TicketReference::parse($filters->q);
 
             if ($number === null && preg_match('/^\d+$/', $filters->q) === 1 && (int) $filters->q > 0) {

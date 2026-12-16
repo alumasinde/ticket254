@@ -86,13 +86,13 @@ final class InvitationRepository
     /**
      * @param array<string, mixed> $data
      */
-    public function update(int $id, array $data): void
+    public function update(int $tenantId, int $id, array $data): void
     {
         if ($data === []) {
             return;
         }
 
-        $this->db->table('invitations')->where('id', $id)->update($data);
+        $this->db->table('invitations')->where('tenant_id', $tenantId)->where('id', $id)->update($data);
     }
 
     public function markAccepted(int $id): int
@@ -103,9 +103,10 @@ final class InvitationRepository
             ->update(['accepted_at' => gmdate('Y-m-d H:i:s')]);
     }
 
-    public function revoke(int $id): int
+    public function revoke(int $tenantId, int $id): int
     {
         return $this->db->table('invitations')
+            ->where('tenant_id', $tenantId)
             ->where('id', $id)
             ->whereNull('accepted_at')
             ->whereNull('revoked_at')

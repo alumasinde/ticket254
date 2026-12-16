@@ -161,7 +161,7 @@ final class InvitationService
 
         $token = bin2hex(random_bytes(32));
 
-        $this->invitations->update($id, [
+        $this->invitations->update($ctx->tenantId, $id, [
             'token_hash' => hash('sha256', $token),
             'expires_at' => gmdate('Y-m-d H:i:s', time() + self::EXPIRY_DAYS * 86400),
             'accepted_at' => null,
@@ -187,7 +187,7 @@ final class InvitationService
         }
 
         if ($current['revoked_at'] === null) {
-            $this->invitations->revoke($id);
+            $this->invitations->revoke($ctx->tenantId, $id);
             $this->audit->record($request, $ctx->tenantId, $ctx->userId, 'invitation.revoked', 'invitation', $id);
         }
 
