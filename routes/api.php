@@ -14,13 +14,15 @@ use App\Http\Controllers\Api\TicketController;
 
 /** @var Router $router */
 $router->group(['prefix' => '/api/v1'], function (Router $router): void {
-    // Registration and login run before a session exists, so they are not CSRF-checked.
+    // Registration and login run before a session exists, so they cannot be CSRF-checked.
+    // json.client refuses cross-site form posts instead, which blocks login CSRF.
     $router->post('/auth/register', [AuthController::class, 'register'])
-        ->name('api.auth.register');
+        ->name('api.auth.register')
+        ->middleware('json.client');
 
     $router->post('/auth/login', [AuthController::class, 'login'])
         ->name('api.auth.login')
-        ->middleware('throttle.login');
+        ->middleware(['json.client', 'throttle.login']);
 
     $router->post('/auth/logout', [AuthController::class, 'logout'])
         ->name('api.auth.logout')
@@ -31,7 +33,8 @@ $router->group(['prefix' => '/api/v1'], function (Router $router): void {
         ->middleware(['auth', 'tenant']);
 
     $router->post('/invitations/accept', [InvitationController::class, 'accept'])
-        ->name('api.invitations.accept');
+        ->name('api.invitations.accept')
+        ->middleware('json.client');
 });
 
 $router->group(['prefix' => '/api/v1', 'middleware' => ['auth', 'tenant']], function (Router $router): void {

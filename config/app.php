@@ -17,6 +17,7 @@ return [
         'csrf' => \App\Http\Middleware\VerifyCsrf::class,
         'throttle.login' => \App\Http\Middleware\ThrottleLogin::class,
         'platform' => \App\Http\Middleware\RequirePlatformAdmin::class,
+        'json.client' => \App\Http\Middleware\RequireJsonClient::class,
     ],
 
     'log' => [
