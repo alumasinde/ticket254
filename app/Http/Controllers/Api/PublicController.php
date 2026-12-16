@@ -52,14 +52,14 @@ final class PublicController
 
     public function track(Request $request, string $token): Response
     {
-        $result = $this->tracking->view($token, $request->ip());
+        $result = $this->tracking->view($token, $request->ip(), $request->header('Host'));
 
         return Response::json(['data' => $result['data']]);
     }
 
     public function reply(Request $request, string $token): Response
     {
-        $result = $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip());
+        $result = $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip(), $request->header('Host'));
 
         return Response::json(['data' => $result['data']], 201);
     }

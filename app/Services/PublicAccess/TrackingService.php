@@ -18,6 +18,7 @@ use App\Repositories\TicketTokenRepository;
 use App\Services\Tenants\TenantSettings;
 use App\Support\PublicUrl;
 use App\Support\RateLimiter;
+use App\Support\TenantResolver;
 use App\Support\TicketReference;
 use RuntimeException;
 
@@ -35,28 +36,18 @@ final class TrackingService
         private readonly TenantSettings $settings,
         private readonly PublicUrl $urls,
         private readonly RateLimiter $limiter,
+        private readonly TenantResolver $resolver,
     ) {
     }
 
     /**
      * @return array{data: array<string, mixed>, tenant: array<string, mixed>, ticket: array<string, mixed>}
      */
-    public function view(string $rawToken, string $ip): array
+    public function view(string $rawToken, string $ip, ?string $host = null): array
     {
         $this->guardLookup($ip);
 
-        $token = $this->tokens->findActive($rawToken);
-
-        if ($token === null) {
-            throw new NotFoundException();
-        }
-
-        $tenant = $this->tenants->findById((int) $token['tenant_id']);
-        $ticket = $this->tickets->findByIdForTenant((int) $token['tenant_id'], (int) $token['ticket_id']);
-
-        if ($tenant === null || $ticket === null) {
-            throw new NotFoundException();
-        }
+        [$token, $tenant, $ticket] = $this->resolve($rawToken, $host);
 
         $this->assertTenantActive($tenant);
         $this->tokens->touch((int) $token['id']);
@@ -85,7 +76,7 @@ final class TrackingService
     /**
      * @return array{data: array<string, mixed>, tenant: array<string, mixed>, ticket: array<string, mixed>}
      */
-    public function reply(string $rawToken, string $body, string $ip): array
+    public function reply(string $rawToken, string $body, string $ip, ?string $host = null): array
     {
         $body = trim($body);
 
@@ -97,20 +88,9 @@ final class TrackingService
             throw new ValidationException(['body' => 'The message may not be greater than 20000 characters.']);
         }
 
-        $this->guardReply($rawToken);
+        $this->guardReply($rawToken, $ip);
 
-        $token = $this->tokens->findActive($rawToken);
-
-        if ($token === null) {
-            throw new NotFoundException();
-        }
-
-        $tenant = $this->tenants->findById((int) $token['tenant_id']);
-        $ticket = $this->tickets->findByIdForTenant((int) $token['tenant_id'], (int) $token['ticket_id']);
-
-        if ($tenant === null || $ticket === null) {
-            throw new NotFoundException();
-        }
+        [$token, $tenant, $ticket] = $this->resolve($rawToken, $host);
 
         $this->assertTenantActive($tenant);
 
@@ -180,6 +160,57 @@ final class TrackingService
         ];
     }
 
+    /**
+     * Loads the token, workspace and ticket, refusing a link that is opened on another
+     * workspace's custom domain or whose ticket has been closed for too long.
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>}
+     */
+    private function resolve(string $rawToken, ?string $host): array
+    {
+        if (preg_match('/^[a-f0-9]{64}$/', $rawToken) !== 1) {
+            throw new NotFoundException();
+        }
+
+        $token = $this->tokens->findActive($rawToken);
+
+        if ($token === null) {
+            throw new NotFoundException();
+        }
+
+        $tenantId = (int) $token['tenant_id'];
+        $domainTenant = $this->resolver->tenantForHost($host);
+
+        if ($domainTenant !== null && (int) $domainTenant['id'] !== $tenantId) {
+            throw new NotFoundException();
+        }
+
+        $tenant = $this->tenants->findById($tenantId);
+        $ticket = $this->tickets->findByIdForTenant($tenantId, (int) $token['ticket_id']);
+
+        if ($tenant === null || $ticket === null || $this->closedTooLong($ticket)) {
+            throw new NotFoundException();
+        }
+
+        return [$token, $tenant, $ticket];
+    }
+
+    /**
+     * @param array<string, mixed> $ticket
+     */
+    private function closedTooLong(array $ticket): bool
+    {
+        $days = (int) config('security.tracking.closed_link_days', 90);
+
+        if ($days < 1 || (string) $ticket['status_code'] !== 'closed' || empty($ticket['closed_at'])) {
+            return false;
+        }
+
+        $closedAt = strtotime((string) $ticket['closed_at'] . ' UTC');
+
+        return $closedAt !== false && $closedAt < time() - ($days * 86400);
+    }
+
     private function guardLookup(string $ip): void
     {
         $retry = $this->limiter->attempt(['track:ip:' . $ip], 30, 60);
@@ -194,13 +225,17 @@ final class TrackingService
         }
     }
 
-    private function guardReply(string $rawToken): void
+    private function guardReply(string $rawToken, string $ip): void
     {
-        $retry = $this->limiter->attempt(
-            ['track_reply:' . hash('sha256', $rawToken)],
-            10,
-            3600,
-        );
+        $retry = $this->limiter->attempt(['track_reply:ip:' . $ip], 30, 3600);
+
+        if ($retry === null) {
+            $retry = $this->limiter->attempt(
+                ['track_reply:' . hash('sha256', $rawToken)],
+                10,
+                3600,
+            );
+        }
 
         if ($retry !== null) {
             throw new HttpException(

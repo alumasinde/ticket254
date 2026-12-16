@@ -24,7 +24,7 @@ final class TrackingController extends PublicPageController
     public function show(Request $request, string $token): Response
     {
         try {
-            $result = $this->tracking->view($token, $request->ip());
+            $result = $this->tracking->view($token, $request->ip(), $request->header('Host'));
         } catch (HttpException $exception) {
             if ($exception->status === 403) {
                 return $this->unavailable($request, (string) ($exception->context['workspace_name'] ?? ''));
@@ -46,7 +46,7 @@ final class TrackingController extends PublicPageController
     public function reply(Request $request, string $token): Response
     {
         try {
-            $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip());
+            $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip(), $request->header('Host'));
         } catch (HttpException $exception) {
             if ($exception->status === 403) {
                 return $this->unavailable($request, (string) ($exception->context['workspace_name'] ?? ''));

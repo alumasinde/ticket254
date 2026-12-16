@@ -24,6 +24,11 @@ return [
             . "form-action 'self'; connect-src 'self'",
     ],
 
+    'tracking' => [
+        // A tracking link stops working this many days after its ticket is closed. 0 keeps links forever.
+        'closed_link_days' => (int) env('TRACKING_CLOSED_LINK_DAYS', 90),
+    ],
+
     // Only enable behind HTTPS. Browsers ignore HSTS received over plain HTTP.
     'hsts' => (bool) env('SECURITY_HSTS', false),
 ];

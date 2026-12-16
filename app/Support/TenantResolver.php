@@ -54,6 +54,18 @@ final class TenantResolver
     }
 
     /**
+     * The workspace that owns this host as an active custom domain, if any.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function tenantForHost(?string $host): ?array
+    {
+        $host = $this->normalizeHost($host);
+
+        return $host === '' ? null : $this->tenants->tenantForActiveDomain($host);
+    }
+
+    /**
      * A previous slug redirects only while the workspace still uses slug mode.
      *
      * @return array<string, mixed>|null
