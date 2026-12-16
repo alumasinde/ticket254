@@ -121,11 +121,17 @@ Linux cron:
 * * * * * cd /srv/hudumadesk && php hd queue:work --once --limit=50 >> storage/logs/worker.log 2>&1
 */10 * * * * cd /srv/hudumadesk && php hd rate-limit:prune --days=1 >> storage/logs/maintenance.log 2>&1
 15 2 * * * cd /srv/hudumadesk && php hd db:backup --verify >> storage/logs/backup.log 2>&1
+*/5 * * * * cd /srv/hudumadesk && php hd status:check >> storage/logs/status.log 2>&1
 ```
 
 Windows Task Scheduler: run `php.exe hd queue:work --once` every minute,
 `php.exe hd rate-limit:prune` every ten minutes and `php.exe hd db:backup
---verify` nightly, with the project directory as the working directory.
+--verify` nightly, and `php.exe hd status:check` every five minutes, with
+the project directory as the working directory.
+
+`status:check` records one uptime check for the public `/status` page. It
+loads `APP_URL/health`, so `APP_URL` must be the site's public address. See
+[the operators guide](user-guide/operators.md#the-public-status-page).
 
 `queue:work --once` sends one batch and exits, which is the right shape for
 cron. Without a worker, ticket mail stays queued; requesters still see replies

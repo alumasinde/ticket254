@@ -63,6 +63,24 @@ php hd migrate:status   # applied / pending / modified files
 Applied migrations are immutable. Add a new `.sql` file in `db/` instead of
 editing one that has already run.
 
+## User guide
+
+Plain-English guides for requesters, staff, workspace admins and platform
+operators, with screenshots, are in [docs/user-guide](docs/user-guide/README.md).
+The staff menu links there (set `HELP_URL` to point it elsewhere, or leave
+it empty to hide the link).
+
+## Status page
+
+`/status` is a public status page and `/health` returns the same checks as
+JSON (503 when down). Uptime history needs migration 0021 and one cron line:
+
+```cron
+*/5 * * * * cd /path/to/ticket254 && php hd status:check >> storage/logs/status.log 2>&1
+```
+
+Details: [operators guide](docs/user-guide/operators.md#the-public-status-page).
+
 ## Demo workspace
 
 ```bash
@@ -72,6 +90,14 @@ php hd demo:seed-glee
 This prints the Glee Hotel owner email, password, five staff accounts and the
 public request URL. It refuses to run twice for the same slug or email. The
 credentials are for demos only.
+
+For a fuller demo with two Kenyan businesses, every role and 380 tickets over
+90 days (used for the screenshots in the user guide), run this on a fresh
+database. It refuses to run when `APP_ENV=production`.
+
+```bash
+APP_ENV=local php hd demo:seed-kenya --password='Choose-A-Demo-Password' --with-uptime
+```
 
 ## Tests
 
