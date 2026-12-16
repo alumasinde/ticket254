@@ -1,0 +1,101 @@
+name: UI screenshots
+
+# Seeds the demo workspaces, walks every main screen in a headless browser on
+# desktop and phone widths, and uploads the screenshots as an artifact.
+# Fails if a page errors, logs a browser error or scrolls sideways on a phone.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'resources/views/**'
+      - 'public/assets/**'
+      - 'tests/ui/**'
+      - '.github/workflows/ui-screenshots.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: hudumadesk_demo
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: http://127.0.0.1:8099
+      SESSION_SECURE: 'false'
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: hudumadesk_demo
+      DEMO_PASSWORD: Demo-Screenshots-2026!
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-dev
+
+      - name: Migrate and seed demo data
+        run: |
+          php hd migrate
+          php hd demo:seed-kenya --password="$DEMO_PASSWORD" --with-uptime
+          php hd platform:grant peter.kamau@jamii-fresh.example
+          php hd status:check --no-web
+
+      - name: Start the app
+        run: |
+          php -d variables_order=EGPCS -S 127.0.0.1:8099 -t public server.php > php-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8099/health > /dev/null && break; sleep 1; done
+
+      - name: Install the browser
+        run: |
+          npm install --no-save --prefix tests/ui playwright@1
+          npx --prefix tests/ui playwright install --with-deps chromium
+
+      - name: Take screenshots
+        run: node tests/ui/screenshots.mjs
+        env:
+          OUT_DIR: screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: |
+            screenshots/
+            php-server.log
+          retention-days: 14

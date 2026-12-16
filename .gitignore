@@ -21,3 +21,6 @@
 /.vscode/
 *.swp
 Thumbs.db
+
+/tests/ui/node_modules/
+/storage/screenshots/
