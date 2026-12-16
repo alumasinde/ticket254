@@ -228,6 +228,13 @@
                     </a>
                 {% endif %}
 
+                {% if config('app.help_url') %}
+                    <a href="{{ config('app.help_url') }}" target="_blank" rel="noopener">
+                        <svg class="icon" aria-hidden="true"><use href="#i-life-buoy"/></svg>
+                        User guide
+                    </a>
+                {% endif %}
+
                 <form method="post" action="{{ route('logout') }}" data-no-swap>
                     {{ csrf_field() }}
                     <button class="user-menu-signout" type="submit">

@@ -26,7 +26,9 @@ async function login(page, email) {
   await Promise.all([page.waitForURL(/\/app/), page.click('form:has(#password) button[type=submit]')]);
 }
 
-async function shot(page, name, size, full = true) {
+// Pictures show one screen (what a person sees first) unless full is true.
+// The sideways-scroll check always covers the whole page.
+async function shot(page, name, size, full = false) {
   await page.waitForLoadState('networkidle');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 1) issues.push(`${name} [${size}] scrolls sideways by ${overflow}px`);
@@ -37,9 +39,9 @@ async function shot(page, name, size, full = true) {
   });
 }
 
-async function visit(page, path, name, size) {
+async function visit(page, path, name, size, full = false) {
   await page.goto(BASE + path);
-  await shot(page, name, size);
+  await shot(page, name, size, full);
 }
 
 const browser = await chromium.launch();
@@ -66,7 +68,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
   await page.selectOption('#category_id', { index: 1 });
   await page.fill('#subject', 'Card machine not working at Thika Road');
   await page.fill('#description', 'The card machine at till 2 shows "Connection error" for every card since 9am.');
-  await shot(page, '03-request-filled', size);
+  await shot(page, '03-request-filled', size, true);
   await Promise.all([page.waitForLoadState('networkidle'), page.click('form[data-submit-once] button[type=submit]')]);
   await shot(page, '04-request-sent', size);
   const track = page.locator('a[href*="/track/"]').first();
@@ -88,7 +90,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
   await visit(page, '/app', '11-dashboard', size);
   if (size === 'phone') {
     const menu = page.getByRole('button', { name: /open navigation/i });
-    if (await menu.isVisible()) { await menu.click(); await shot(page, '11-navigation-menu', size, false); await page.keyboard.press('Escape'); }
+    if (await menu.isVisible()) { await menu.click(); await page.waitForTimeout(400); await shot(page, '11-navigation-menu', size); await page.keyboard.press('Escape'); }
   }
   await visit(page, '/app/tickets', '12-queue', size);
   await visit(page, '/app/tickets?unassigned=1', '13-queue-unassigned', size);
@@ -97,12 +99,18 @@ for (const [size, viewport] of Object.entries(sizes)) {
   await page.goto(BASE + '/app/tickets?status=in_progress');
   const ticket = page.locator('a[href*="/app/tickets/HD-"]').first();
   await page.goto(new URL(await ticket.getAttribute('href'), BASE).href);
-  await shot(page, '16-ticket', size);
+  await shot(page, '16-ticket', size, size === 'desktop');
+  const reply = page.locator('#body');
+  if (await reply.count()) {
+    await reply.fill('A technician from the IT team will be at the branch by 2pm today.');
+    await reply.scrollIntoViewIfNeeded();
+    await shot(page, '16-ticket-reply', size);
+  }
   await visit(page, '/app/tickets/create', '17-new-ticket', size);
   await visit(page, '/app/members', '20-members', size);
   await visit(page, '/app/teams', '21-teams', size);
   await visit(page, '/app/categories', '22-categories-and-sites', size);
-  await visit(page, '/app/settings', '23-settings', size);
+  await visit(page, '/app/settings', '23-settings', size, true);
   await visit(page, '/app/audit', '24-audit-log', size);
   await visit(page, '/platform', '30-platform-overview', size);
   await visit(page, '/platform/tenants', '31-platform-workspaces', size);

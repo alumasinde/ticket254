@@ -187,7 +187,9 @@ final class KenyaDemoSeeder
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $staff = [];
         $byTeam = [];
+        $contexts = [];
         $emails = [$ownerEmail];
+        $history = [];
 
         foreach ($profile['staff'] as [$role, $first, $last, $team, $status]) {
             $email = strtolower($first . '.' . $last) . '@' . $domain;
@@ -199,13 +201,23 @@ final class KenyaDemoSeeder
             ]);
             $this->memberships->create($tenantId, $userId, $this->roles->idByCode($role));
             $this->teams->addMember($ctx, $teams[$team], $userId);
+            $history[] = ['team.member_added', 'team', $teams[$team], ['user_id' => $userId]];
             $emails[] = $email . ($role !== 'agent' ? ' (' . $role . ')' : '') . ($status === 'disabled' ? ' (disabled)' : '');
 
             if ($status === 'disabled') {
                 $this->memberships->updateStatus($tenantId, $userId, 'disabled');
+                $history[] = ['member.disabled', 'member', $userId, []];
                 continue;
             }
 
+            $roleId = $this->roles->idByCode($role);
+            $contexts[$userId] = new TenantContext(
+                $tenantId,
+                $userId,
+                $role,
+                'Africa/Nairobi',
+                $this->roles->permissionsForRole($roleId),
+            );
             $staff[] = $userId;
             $byTeam[$teams[$team]][] = $userId;
         }
@@ -225,8 +237,10 @@ final class KenyaDemoSeeder
         }
 
         for ($i = 0; $i < $profile['tickets']; $i++) {
-            $this->ticket($ctx, $tenant, $profile, $categories, $sites, $staff, $byTeam, $now);
+            $this->ticket($ctx, $tenant, $profile, $categories, $sites, $staff, $byTeam, $contexts, $now);
         }
+
+        $this->seedAuditHistory($tenantId, $ownerId, $sites, $profile, $history, $now);
 
         // Nothing seeded here should ever be emailed.
         $this->db->statement('DELETE FROM notification_outbox WHERE tenant_id = ?', [$tenantId]);
@@ -251,6 +265,7 @@ final class KenyaDemoSeeder
      * @param list<int> $sites
      * @param list<int> $staff
      * @param array<int, list<int>> $byTeam
+     * @param array<int, TenantContext> $contexts
      */
     private function ticket(
         TenantContext $ctx,
@@ -260,6 +275,7 @@ final class KenyaDemoSeeder
         array $sites,
         array $staff,
         array $byTeam,
+        array $contexts,
         int $now,
     ): void {
         $categoryName = $this->weighted($profile['category_weights']);
@@ -339,11 +355,16 @@ final class KenyaDemoSeeder
 
         if ($status !== 'open') {
             $pool = $byTeam[$category['team']] ?? $staff;
+            $assignee = $this->pick($pool);
             $row = $this->work->assign($ctx, $reference, [
-                'assigned_user_id' => $this->pick($pool),
+                'assigned_user_id' => $assignee,
                 'version' => (int) $row['version'],
             ])['row'];
             $mark('assigned');
+
+            // From here on the person who owns the ticket does the work, so
+            // replies and notes carry their name, not the owner's.
+            $ctx = $contexts[$assignee] ?? $ctx;
         }
 
         if (in_array($status, ['in_progress', 'pending', 'resolved', 'closed'], true)) {
@@ -465,6 +486,53 @@ final class KenyaDemoSeeder
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Writes a believable admin history for the workspace's audit log, dated
+     * across its first weeks. The seeder adds staff and sites directly, so
+     * without this the log would show only the pending invitations.
+     *
+     * @param list<int> $sites
+     * @param array<string, mixed> $profile
+     * @param list<array{0: string, 1: string, 2: int, 3: array<string, mixed>}> $history
+     */
+    private function seedAuditHistory(int $tenantId, int $ownerId, array $sites, array $profile, array $history, int $now): void
+    {
+        $start = $now - 94 * self::DAY;
+        $entries = [['settings.profile_updated', 'tenant', $tenantId, ['changed' => ['phone', 'address']], $start + 3600]];
+
+        foreach ($sites as $i => $siteId) {
+            $entries[] = ['site.created', 'site', $siteId, ['name' => $profile['sites'][$i][0]], $start + (2 + $i) * 3600];
+        }
+
+        foreach ($history as $i => [$action, $type, $id, $meta]) {
+            $at = $action === 'member.disabled'
+                ? $now - 20 * self::DAY + $i * 600
+                : $start + self::DAY + $i * 5 * 3600;
+            $entries[] = [$action, $type, $id, $meta, $at];
+        }
+
+        $entries[] = ['settings.public_form_updated', 'tenant', $tenantId, ['changed' => ['public_form_enabled', 'require_phone']], $start + 4 * self::DAY];
+
+        foreach ($entries as [$action, $type, $id, $meta, $at]) {
+            $this->db->table('audit_logs')->insert([
+                'tenant_id' => $tenantId,
+                'actor_user_id' => $ownerId,
+                'action' => $action,
+                'resource_type' => $type,
+                'resource_id' => (string) $id,
+                'metadata' => $meta === [] ? null : json_encode($meta, JSON_THROW_ON_ERROR),
+                'created_at' => gmdate('Y-m-d H:i:s', $at),
+            ]);
+        }
+
+        // The pending invitations were sent "this week", not at seeding time.
+        $this->db->statement(
+            "UPDATE audit_logs SET created_at = ?, ip_address = NULL, user_agent = NULL
+             WHERE tenant_id = ? AND action = 'invitation.sent'",
+            [gmdate('Y-m-d H:i:s', $now - 2 * self::DAY), $tenantId],
+        );
+    }
+
     private function reload(TenantContext $ctx, string $reference): array
     {
         $found = $this->ticketRepo->findByNumber($ctx, (int) TicketReference::parse($reference));

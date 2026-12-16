@@ -7,6 +7,8 @@ return [
     'env' => (string) env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
     'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/'),
+    // Where the "User guide" link in the staff menu points. Empty hides it.
+    'help_url' => (string) env('HELP_URL', 'https://github.com/alumasinde/ticket254/blob/main/docs/user-guide/README.md'),
     'timezone' => 'UTC',
     'locale' => 'en',
 
