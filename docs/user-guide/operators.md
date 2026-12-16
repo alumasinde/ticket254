@@ -121,6 +121,19 @@ being used to send spam:
 - **No public demo.** `/demo` is off when `APP_ENV=production` unless you set
   `DEMO_ENABLED=true`.
 
+Held mail of sign-ups that never confirm is cleaned up by a nightly job. It
+deletes a workspace's held emails once its last confirmation link has been
+expired for `HELD_MAIL_DAYS` days (default 7), never touches confirmed
+workspaces, and logs how many it removed. Add it to the same crontab:
+
+```cron
+30 3 * * * cd /srv/hudumadesk && php hd mail:purge-held >> storage/logs/maintenance.log 2>&1
+```
+
+Run `php hd mail:purge-held --days=0` to clear them as soon as the link
+expires. The workspace itself stays; if the owner confirms later, only new
+emails go out.
+
 Mail must be set up (`MAIL_DRIVER=smtp` and the `MAIL_*` settings, plus the
 worker cron) or new owners never get their link. To confirm someone by hand,
 run in MariaDB:

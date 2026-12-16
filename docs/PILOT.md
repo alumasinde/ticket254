@@ -128,11 +128,13 @@ Linux cron:
 */10 * * * * cd /srv/hudumadesk && php hd rate-limit:prune --days=1 >> storage/logs/maintenance.log 2>&1
 15 2 * * * cd /srv/hudumadesk && php hd db:backup --verify >> storage/logs/backup.log 2>&1
 */5 * * * * cd /srv/hudumadesk && php hd status:check >> storage/logs/status.log 2>&1
+30 3 * * * cd /srv/hudumadesk && php hd mail:purge-held >> storage/logs/maintenance.log 2>&1
 ```
 
 Windows Task Scheduler: run `php.exe hd queue:work --once` every minute,
 `php.exe hd rate-limit:prune` every ten minutes and `php.exe hd db:backup
---verify` nightly, and `php.exe hd status:check` every five minutes, with
+--verify` nightly, `php.exe hd status:check` every five minutes and `php.exe hd mail:purge-held`
+nightly, with
 the project directory as the working directory.
 
 `status:check` records one uptime check for the public `/status` page. It

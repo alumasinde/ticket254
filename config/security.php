@@ -37,6 +37,9 @@ return [
         'window_hours' => (int) env('REGISTER_WINDOW_HOURS', 24),
         // How long the "confirm your email" link works.
         'verification_hours' => (int) env('EMAIL_VERIFY_HOURS', 48),
+        // mail:purge-held deletes a never-confirmed workspace's held emails
+        // this many days after its last link expired.
+        'held_mail_days' => (int) env('HELD_MAIL_DAYS', 7),
     ],
 
     // Only enable behind HTTPS. Browsers ignore HSTS received over plain HTTP.

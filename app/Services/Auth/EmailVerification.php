@@ -132,6 +132,28 @@ final class EmailVerification
         });
     }
 
+    /**
+     * Deletes held emails of workspaces whose owner never confirmed: every
+     * link the workspace was sent expired more than $days days ago. Mail of
+     * confirmed workspaces is never 'held', and the tenant check keeps it so.
+     *
+     * @return int rows deleted
+     */
+    public function purgeAbandonedMail(int $days): int
+    {
+        $days = max(0, $days);
+
+        return $this->db->statement(
+            'DELETE o FROM notification_outbox o '
+            . 'INNER JOIN tenants t ON t.id = o.tenant_id '
+            . 'WHERE o.status = ? AND t.awaiting_verification = 1 '
+            . 'AND EXISTS (SELECT 1 FROM email_verifications v WHERE v.tenant_id = t.id) '
+            . 'AND NOT EXISTS (SELECT 1 FROM email_verifications v WHERE v.tenant_id = t.id '
+            . 'AND v.expires_at > UTC_TIMESTAMP() - INTERVAL ' . $days . ' DAY)',
+            [NotificationOutboxRepository::HELD],
+        )->rowCount();
+    }
+
     public function isAwaiting(int $tenantId): bool
     {
         $value = $this->db->table('tenants')->where('id', $tenantId)->value('awaiting_verification');
