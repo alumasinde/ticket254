@@ -9,6 +9,11 @@ return [
     'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/'),
     // Where the "User guide" link in the staff menu points. Empty hides it.
     'help_url' => (string) env('HELP_URL', 'https://github.com/alumasinde/ticket254/blob/main/docs/user-guide/README.md'),
+    // The public /demo workspace. Off in production unless DEMO_ENABLED=true.
+    'demo_enabled' => filter_var(
+        env('DEMO_ENABLED', (string) env('APP_ENV', 'production') !== 'production'),
+        FILTER_VALIDATE_BOOLEAN,
+    ),
     'timezone' => 'UTC',
     'locale' => 'en',
 

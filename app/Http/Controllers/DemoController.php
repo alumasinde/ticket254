@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Core\Exceptions\NotFoundException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Repositories\MembershipRepository;
@@ -44,6 +45,8 @@ final class DemoController
 
     public function show(): Response
     {
+        $this->ensureEnabled();
+
         $tenant = $this->demo->provision();
 
         if ($tenant !== null) {
@@ -62,6 +65,8 @@ final class DemoController
 
     public function start(Request $request): Response
     {
+        $this->ensureEnabled();
+
         $role = self::ROLES[$request->string('role', '')] ?? null;
 
         if ($role === null) {
@@ -91,5 +96,16 @@ final class DemoController
             'success',
             'Exploring the Demo Company workspace as ' . $role['person'] . ' — ' . strtolower($role['name']) . '. Demo data resets every 24 hours.',
         );
+    }
+
+    /**
+     * The demo workspace is public and resets itself, so production keeps it
+     * off unless DEMO_ENABLED=true.
+     */
+    private function ensureEnabled(): void
+    {
+        if (!config('app.demo_enabled', false)) {
+            throw new NotFoundException();
+        }
     }
 }
