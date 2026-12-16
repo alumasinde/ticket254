@@ -49,6 +49,19 @@ final class TicketRepository
     }
 
     /**
+     * The ticket a public submission with this intake key already created.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByIntakeKey(int $tenantId, string $intakeKeyHash): ?array
+    {
+        return $this->db->selectOne(
+            $this->selectSql() . ' WHERE t.tenant_id = ? AND t.intake_key = ? LIMIT 1',
+            [$tenantId, $intakeKeyHash],
+        );
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function findByIdForTenant(int $tenantId, int $id): ?array

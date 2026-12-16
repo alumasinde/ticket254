@@ -49,6 +49,9 @@ final class RequestController extends PublicPageController
             'language_urls' => $this->languageUrls($request),
             'errors' => session('errors') ?? [],
             'max_mb' => (int) config('uploads.max_mb', 5),
+            // One key per rendered form, so a double tap or a resend after a
+            // dropped connection lands on the same ticket.
+            'intake_key' => bin2hex(random_bytes(16)),
         ]);
     }
 

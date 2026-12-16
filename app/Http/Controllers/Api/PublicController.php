@@ -34,9 +34,16 @@ final class PublicController
     public function store(Request $request, string $identifier): Response
     {
         $tenant = $this->gate->resolve($request->header('Host'), $identifier);
+        $input = $request->all();
+        $idempotencyKey = $request->header('Idempotency-Key');
+
+        if ($idempotencyKey !== null && $idempotencyKey !== '') {
+            $input['intake_key'] = $idempotencyKey;
+        }
+
         $result = $this->requests->submit(
             $tenant,
-            $request->all(),
+            $input,
             $request->file('photo'),
             $request->ip(),
         );

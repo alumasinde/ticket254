@@ -18,6 +18,7 @@
 
     <form class="public-form panel" method="post" action="{{ form_action }}" enctype="multipart/form-data">
         {{ csrf_field() }}
+        <input type="hidden" name="intake_key" value="{{ old('intake_key', intake_key) }}">
 
         <div class="honeypot" aria-hidden="true">
             <label for="website">Website</label>

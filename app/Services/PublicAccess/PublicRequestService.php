@@ -6,12 +6,19 @@ namespace App\Services\PublicAccess;
 
 use App\Core\Exceptions\HttpException;
 use App\Core\ValidationException;
+use App\Database\Database;
 use App\Repositories\CategoryRepository;
 use App\Repositories\SiteRepository;
+use App\Repositories\TicketRepository;
+use App\Repositories\TicketTokenRepository;
 use App\Services\Tickets\CreateTicket;
 use App\Services\Tickets\TicketAttachmentService;
 use App\Services\Tenants\TenantSettings;
+use App\Support\Input;
+use App\Support\PublicUrl;
 use App\Support\RateLimiter;
+use App\Support\TicketReference;
+use PDOException;
 
 final class PublicRequestService
 {
@@ -22,6 +29,10 @@ final class PublicRequestService
         private readonly TicketAttachmentService $attachments,
         private readonly TenantSettings $settings,
         private readonly RateLimiter $limiter,
+        private readonly Database $db,
+        private readonly TicketRepository $tickets,
+        private readonly TicketTokenRepository $tokens,
+        private readonly PublicUrl $urls,
     ) {
     }
 
@@ -79,6 +90,25 @@ final class PublicRequestService
             );
         }
 
+        // A retry of a submission that already went through (double tap, a
+        // dropped connection on mobile data) returns the first ticket. This
+        // runs before the rate limit so honest retries are never refused.
+        $intakeKey = self::intakeKeyHash($input['intake_key'] ?? null);
+
+        if ($intakeKey !== null) {
+            $replay = $this->replay($tenant, $intakeKey, $email);
+
+            if ($replay !== null) {
+                return $replay;
+            }
+
+            // The key is taken by someone else's ticket (a copied link or a
+            // shared device). Treat this as a new, unrelated request.
+            if ($this->tickets->findByIntakeKey($tenantId, $intakeKey) !== null) {
+                $intakeKey = null;
+            }
+        }
+
         $this->guardRate($ip, $tenantId);
 
         $hasPhoto = $photo !== null && (int) ($photo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -91,13 +121,32 @@ final class PublicRequestService
             $this->attachments->validate($photo, 'photo');
         }
 
-        $result = $this->createTicket->executePublic($tenant, $input);
-        $row = $result['row'];
-        $reference = (string) \App\Support\TicketReference::format($result['number']);
+        // The ticket and its photo succeed or fail together, so a failed
+        // upload never leaves a ticket the requester was told did not save.
+        try {
+            $result = $this->db->transaction(function () use ($tenant, $tenantId, $input, $intakeKey, $hasPhoto, $photo): array {
+                $result = $this->createTicket->executePublic($tenant, $input, $intakeKey);
 
-        if ($hasPhoto) {
-            $this->attachments->store($tenantId, (int) $row['id'], $photo, null, null, 'photo');
+                if ($hasPhoto) {
+                    $this->attachments->store($tenantId, (int) $result['row']['id'], $photo, null, null, 'photo');
+                }
+
+                return $result;
+            });
+        } catch (PDOException $exception) {
+            // Two copies of the same submission raced; the other one won.
+            $replay = $intakeKey !== null && self::isDuplicateKey($exception)
+                ? $this->replay($tenant, $intakeKey, $email)
+                : null;
+
+            if ($replay === null) {
+                throw $exception;
+            }
+
+            return $replay;
         }
+
+        $reference = (string) TicketReference::format($result['number']);
 
         return [
             'reference' => $reference,
@@ -147,6 +196,54 @@ final class PublicRequestService
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
+    }
+
+    /**
+     * Clients send a random key per form (hidden field intake_key, or the
+     * Idempotency-Key header on the API). Anything that is not 16-128 URL-safe
+     * characters is ignored rather than rejected, so old clients still work.
+     */
+    public static function intakeKeyHash(mixed $raw): ?string
+    {
+        $key = trim(Input::text($raw));
+
+        if (preg_match('/^[A-Za-z0-9_-]{16,128}$/', $key) !== 1) {
+            return null;
+        }
+
+        return hash('sha256', $key);
+    }
+
+    /**
+     * @param array<string, mixed> $tenant
+     * @return array{reference: string, tracking_url: string, tracking_token: string, message: string}|null
+     */
+    private function replay(array $tenant, string $intakeKey, string $email): ?array
+    {
+        $tenantId = (int) $tenant['id'];
+        $ticket = $this->tickets->findByIntakeKey($tenantId, $intakeKey);
+
+        // The key alone is not proof of ownership: the email must match too.
+        if ($ticket === null || strtolower((string) $ticket['requester_email']) !== $email) {
+            return null;
+        }
+
+        // Only token hashes are stored, so the first link cannot be shown
+        // again; the retry gets a fresh link to the same ticket.
+        $token = TicketTokenRepository::newToken();
+        $this->tokens->create($tenantId, (int) $ticket['id'], $token);
+
+        return [
+            'reference' => (string) TicketReference::format((int) $ticket['ticket_number']),
+            'tracking_url' => $this->urls->track($tenant, $token),
+            'tracking_token' => $token,
+            'message' => 'We have received your request.',
+        ];
+    }
+
+    private static function isDuplicateKey(PDOException $exception): bool
+    {
+        return $exception->getCode() === '23000' || (int) ($exception->errorInfo[1] ?? 0) === 1062;
     }
 
     private function guardRate(string $ip, int $tenantId): void

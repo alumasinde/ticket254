@@ -65,7 +65,7 @@ final class CreateTicket
      * @param array<string, mixed> $input
      * @return array{number: int, row: array<string, mixed>, events: list<array<string, mixed>>, tracking_token: string, tracking_url: string}
      */
-    public function executePublic(array $tenant, array $input): array
+    public function executePublic(array $tenant, array $input, ?string $intakeKeyHash = null): array
     {
         return $this->create(
             (int) $tenant['id'],
@@ -76,6 +76,7 @@ final class CreateTicket
             false,
             fn (int $number): ?array => $this->tickets->findByNumberForTenant((int) $tenant['id'], $number),
             static fn (int $ticketId): array => [],
+            $intakeKeyHash,
         );
     }
 
@@ -94,6 +95,7 @@ final class CreateTicket
         bool $allowRoutingChoice,
         callable $reload,
         callable $loadEvents,
+        ?string $intakeKeyHash = null,
     ): array {
         $requesterName = trim(\App\Support\Input::text($input['requester_name'] ?? ''));
         $requesterEmail = strtolower(trim(\App\Support\Input::text($input['requester_email'] ?? '')));
@@ -178,6 +180,7 @@ final class CreateTicket
             $status,
             $dueAt,
             $token,
+            $intakeKeyHash,
         ): array {
             $number = $this->counters->allocate($tenantId);
 
@@ -196,6 +199,7 @@ final class CreateTicket
                 'status_id' => (int) $status['id'],
                 'priority_id' => (int) $priority['id'],
                 'source' => $source,
+                'intake_key' => $intakeKeyHash,
                 'version' => 1,
                 'due_at' => $dueAt,
             ]);
