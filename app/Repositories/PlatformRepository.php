@@ -181,7 +181,9 @@ final class PlatformRepository
         $row = $this->db->selectOne(
             "SELECT COUNT(*) AS total, "
             . "COALESCE(SUM(status = 'pending'), 0) AS pending, "
-            . "COALESCE(SUM(status = 'processing'), 0) AS processing, "
+            // The worker marks claimed rows 'sending'; there is no 'processing'
+            // status, so this count was always zero before.
+            . "COALESCE(SUM(status = 'sending'), 0) AS processing, "
             . "COALESCE(SUM(status = 'failed'), 0) AS failed, "
             . "COALESCE(SUM(status = 'sent'), 0) AS sent "
             . 'FROM notification_outbox',

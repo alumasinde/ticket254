@@ -83,9 +83,15 @@ final class PlatformConsoleTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $detail['usage']['agents']);
         $this->assertCount(4, $detail['plans']);
 
+        $this->createPublicRequest($fixture['slug']);
+        $this->db()->statement(
+            "UPDATE notification_outbox SET status = 'sending', locked_at = UTC_TIMESTAMP() WHERE tenant_id = ?",
+            [$fixture['tenant_id']],
+        );
         $health = $this->jsonBody($this->apiGet('/api/v1/platform/health'))['data'];
         $this->assertTrue($health['database']['reachable']);
         $this->assertArrayHasKey('pending', $health['outbox']);
+        $this->assertGreaterThanOrEqual(1, $health['outbox']['processing'], 'Rows the worker is sending must show as in progress.');
 
         $this->assertSame(404, $this->apiGet('/api/v1/platform/tenants/999999')->status());
         $this->assertSame(404, $this->get('/platform/tenants/999999')->status());

@@ -194,6 +194,12 @@ final class TicketAttachmentService
             return move_uploaded_file($tmp, $target);
         }
 
+        // Tests build uploads by hand, so they are not "uploaded" in PHP's
+        // sense. Outside tests a file PHP did not receive is never moved.
+        if (config('app.env') !== 'testing') {
+            return false;
+        }
+
         return rename($tmp, $target);
     }
 

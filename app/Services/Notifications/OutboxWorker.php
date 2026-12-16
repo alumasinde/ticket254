@@ -13,6 +13,13 @@ use Psr\Log\LoggerInterface;
 
 final class OutboxWorker
 {
+    /**
+     * A sent or abandoned email no longer needs its tracking link, and a live
+     * link in a table that operators and backups read is a standing way into
+     * the ticket. Drop it once the row is finished.
+     */
+    private const REDACT_PAYLOAD = "JSON_REMOVE(payload, '$.tracking_url')";
+
     private const RETRY_DELAYS = [60, 300, 1800, 7200, 43200];
 
     private const MAX_ATTEMPTS = 6;
@@ -121,7 +128,7 @@ final class OutboxWorker
         $this->db->transaction(function () use ($id): void {
             $this->db->statement(
                 'UPDATE notification_outbox SET status = ?, attempts = attempts + 1, sent_at = UTC_TIMESTAMP(), '
-                . 'locked_at = NULL, last_error = NULL WHERE id = ?',
+                . 'locked_at = NULL, last_error = NULL, payload = ' . self::REDACT_PAYLOAD . ' WHERE id = ?',
                 ['sent', $id],
             );
 
@@ -148,7 +155,9 @@ final class OutboxWorker
         $this->db->transaction(function () use ($id, $attempts, $delay, $failed, $error): void {
             $this->db->statement(
                 'UPDATE notification_outbox SET status = ?, attempts = ?, last_error = ?, '
-                . 'available_at = ?, locked_at = NULL WHERE id = ?',
+                . 'available_at = ?, locked_at = NULL'
+                . ($failed ? ', payload = ' . self::REDACT_PAYLOAD : '')
+                . ' WHERE id = ?',
                 [
                     $failed ? 'failed' : 'pending',
                     $attempts,

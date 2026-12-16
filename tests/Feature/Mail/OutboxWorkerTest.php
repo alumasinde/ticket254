@@ -48,6 +48,10 @@ final class OutboxWorkerTest extends TestCase
         $this->assertNotNull($row['sent_at']);
         $this->assertNull($row['locked_at']);
 
+        $payload = json_decode((string) $row['payload'], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertArrayNotHasKey('tracking_url', $payload, 'Sent rows must not keep a live tracking link.');
+        $this->assertSame('HD-000001', $payload['reference']);
+
         $attempts = $this->attemptsFor((int) $outbox['id']);
         $this->assertCount(1, $attempts);
         $this->assertSame(1, (int) $attempts[0]['success']);
