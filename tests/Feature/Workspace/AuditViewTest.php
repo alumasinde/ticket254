@@ -65,7 +65,7 @@ final class AuditViewTest extends TestCase
         $this->assertStringContainsString('privacy.test', $content);
         $this->assertStringContainsString('Amina Otieno', $content);
         $this->assertStringContainsString('Amina', $content);
-        $this->assertStringContainsString('&quot;count&quot;:2', $content);
+        $this->assertStringContainsString('count: 2', $content);
         $this->assertStringNotContainsString('hunter2-password', $content);
         $this->assertStringNotContainsString('tok_live_123', $content);
         $this->assertStringNotContainsString('secret.person@example.co.ke', $content);

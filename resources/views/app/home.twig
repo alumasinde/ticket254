@@ -180,8 +180,10 @@
                                 <title>{{ seg.label }} — {{ seg.count }}</title>
                             </circle>
                         {% endfor %}
-                        <text class="donut-total" x="21" y="19.8">{{ dashboard.counts.active }}</text>
-                        <text class="donut-sub" x="21" y="25.2">active</text>
+                        {# The ring shows every status, so its centre counts every ticket. #}
+                        {% set c = dashboard.counts %}
+                        <text class="donut-total" x="21" y="19.8">{{ c.open + c.assigned + c.in_progress + c.pending + c.resolved + c.closed }}</text>
+                        <text class="donut-sub" x="21" y="25.2">tickets</text>
                     </svg>
                 {% endif %}
 

@@ -2,6 +2,8 @@
 
 {% block title %}Audit log — {{ workspace.name }}{% endblock %}
 
+{% macro action_label(code) %}{{ code|replace({'.': ' ', '_': ' '})|capitalize }}{% endmacro %}
+
 {% block content %}
 <div class="page-head">
     <div>
@@ -18,7 +20,7 @@
             <select id="action" name="action">
                 <option value="">All actions</option>
                 {% for action in actions %}
-                    <option value="{{ action }}"{{ filters.action == action ? ' selected' : '' }}>{{ action }}</option>
+                    <option value="{{ action }}"{{ filters.action == action ? ' selected' : '' }}>{{ _self.action_label(action) }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -43,17 +45,32 @@
             <article class="panel audit-entry">
                 <div class="audit-entry-head">
                     <div>
-                        <p class="audit-action">{{ row.action }}</p>
+                        <p class="audit-action" title="{{ row.action }}">{{ _self.action_label(row.action) }}</p>
                         <p class="audit-actor">
                             {{ row.actor ? row.actor.name : 'System' }}
                             · {{ row.created_at ? row.created_at|date('j M Y, H:i:s', workspace.timezone) : '—' }}
                         </p>
                     </div>
-                    <span class="tag">{{ row.resource_type }}{% if row.resource_id %} #{{ row.resource_id }}{% endif %}</span>
+                    <span class="tag">{{ row.resource_type|replace({'_': ' ', 'tenant': 'workspace'})|capitalize }}{% if row.resource_id %} #{{ row.resource_id }}{% endif %}</span>
                 </div>
 
                 {% if row.metadata %}
-                    <pre class="audit-meta">{{ row.metadata|json_encode }}</pre>
+                    <dl class="audit-meta">
+                        {% for key, value in row.metadata %}
+                            <div>
+                                <dt>{{ key|replace({'_': ' '})|capitalize }}</dt>
+                                <dd>
+                                    {%- if value is iterable -%}
+                                        {{ value|map((v, k) => ((k ~ '') matches '/^[0-9]+$/' ? '' : k|replace({'_': ' '}) ~ ': ') ~ (v is iterable ? v|json_encode : v|replace({'_': ' '})))|join(', ') ?: 'none' }}
+                                    {%- elseif value is same as(true) %}yes
+                                    {%- elseif value is same as(false) %}no
+                                    {%- elseif value is null %}none
+                                    {%- else %}{{ value|replace({'_': ' '}) }}
+                                    {%- endif -%}
+                                </dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
                 {% endif %}
 
                 <p class="audit-source">
@@ -78,7 +95,7 @@
 {% else %}
     <div class="empty-state">
         <h2>No audit entries</h2>
-        <p class="muted">Changes to members, teams, settings and tickets will appear here.</p>
+        <p class="muted">Changes to members, invitations, teams, categories, sites and settings appear here. Each ticket keeps its own history on the ticket page.</p>
     </div>
 {% endif %}
 {% endblock %}
