@@ -10,6 +10,7 @@ import fs from 'node:fs';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8099';
 const OUT = process.env.OUT_DIR || 'storage/screenshots';
+const FORMAT = process.env.SHOT_FORMAT === 'jpeg' ? 'jpeg' : 'png';
 const PASS = process.env.DEMO_PASSWORD || '';
 const OWNER = 'peter.kamau@jamii-fresh.example';
 const AGENT = 'brian.otieno@jamii-fresh.example';
@@ -29,7 +30,11 @@ async function shot(page, name, size, full = true) {
   await page.waitForLoadState('networkidle');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 1) issues.push(`${name} [${size}] scrolls sideways by ${overflow}px`);
-  await page.screenshot({ path: `${OUT}/${name}-${size}.png`, fullPage: full });
+  await page.screenshot({
+    path: `${OUT}/${name}-${size}.${FORMAT === 'jpeg' ? 'jpg' : 'png'}`,
+    fullPage: full,
+    ...(FORMAT === 'jpeg' ? { type: 'jpeg', quality: 78 } : {}),
+  });
 }
 
 async function visit(page, path, name, size) {
@@ -115,4 +120,7 @@ await browser.close();
 
 fs.writeFileSync(`${OUT}/issues.txt`, issues.length ? issues.join('\n') + '\n' : 'No issues found.\n');
 console.log(issues.length ? issues.join('\n') : 'No issues found.');
+if (process.env.GITHUB_ACTIONS) {
+  for (const issue of issues) console.log(`::warning title=UI issue::${issue.replace(/\n/g, ' ')}`);
+}
 process.exit(issues.length ? 1 : 0);

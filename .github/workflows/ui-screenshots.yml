@@ -3,8 +3,15 @@ name: UI screenshots
 # Seeds the demo workspaces, walks every main screen in a headless browser on
 # desktop and phone widths, and uploads the screenshots as an artifact.
 # Fails if a page errors, logs a browser error or scrolls sideways on a phone.
+# Run it by hand with "publish_images" ticked to refresh the pictures in
+# docs/user-guide/images on main.
 on:
   workflow_dispatch:
+    inputs:
+      publish_images:
+        description: 'Commit the screenshots to docs/user-guide/images on main'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -89,6 +96,7 @@ jobs:
         run: node tests/ui/screenshots.mjs
         env:
           OUT_DIR: screenshots
+          SHOT_FORMAT: ${{ inputs.publish_images && 'jpeg' || 'png' }}
 
       - name: Upload screenshots
         if: always()
@@ -99,3 +107,33 @@ jobs:
             screenshots/
             php-server.log
           retention-days: 14
+
+  publish:
+    # Only on a manual run with publish_images ticked. Runs even when the
+    # screenshot job reported UI issues, so the pictures show what is wrong.
+    needs: screenshots
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.publish_images && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-screenshots
+          path: artifact
+
+      - name: Commit the screenshots
+        run: |
+          mkdir -p docs/user-guide/images
+          rm -f docs/user-guide/images/*.jpg
+          cp artifact/screenshots/*.jpg docs/user-guide/images/
+          cp artifact/screenshots/issues.txt docs/user-guide/images/ui-issues.txt 2>/dev/null || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/user-guide/images
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Refresh user guide screenshots'
+          git pull --rebase origin main
+          git push origin HEAD:main
