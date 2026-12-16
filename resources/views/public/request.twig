@@ -16,7 +16,7 @@
         </div>
     {% endif %}
 
-    <form class="public-form panel" method="post" action="{{ form_action }}" enctype="multipart/form-data">
+    <form class="public-form panel" method="post" action="{{ form_action }}" enctype="multipart/form-data" data-submit-once>
         {{ csrf_field() }}
         <input type="hidden" name="intake_key" value="{{ old('intake_key', intake_key) }}">
 
@@ -98,7 +98,7 @@
         {% endif %}
 
         <div class="form-actions public-actions">
-            <button class="button" type="submit">{{ t('public.request.submit') }}</button>
+            <button class="button" type="submit" data-label="{{ t('public.request.submit') }}" data-busy-label="{{ t('public.request.sending') }}">{{ t('public.request.submit') }}</button>
             <p class="field-hint">{{ t('public.request.note') }}</p>
         </div>
     </form>

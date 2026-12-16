@@ -392,3 +392,21 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Public tracking page: copy-reference button, status explanation and the
+   busy state of a submit button while a slow connection is sending. */
+.button-copy {
+    padding: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+    min-height: 0;
+}
+
+.status-help {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+}
+
+.button.is-busy {
+    opacity: 0.7;
+    cursor: progress;
+}

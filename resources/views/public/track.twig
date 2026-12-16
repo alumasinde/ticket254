@@ -9,8 +9,12 @@
         <h1 class="page-title">{{ ticket.subject }}</h1>
         <p class="ticket-meta">
             <span class="reference">{{ ticket.reference }}</span>
+            <button class="button button-quiet button-copy" type="button" hidden
+                    data-copy="{{ ticket.reference }}" data-copied="{{ t('public.track.copied') }}"
+                    aria-label="{{ t('public.track.copy') }} {{ ticket.reference }}">{{ t('public.track.copy') }}</button>
             <span class="badge status-{{ ticket.status.code }}">{{ t('status.' ~ ticket.status.code) }}</span>
         </p>
+        <p class="status-help">{{ t('public.track.help.' ~ ticket.status.code) }}</p>
         <p class="field-hint">{{ t('public.track.keep_link') }}</p>
     </header>
 
@@ -23,18 +27,19 @@
                     <li class="message{{ message.mine ? ' message-mine' : '' }}">
                         <div class="message-head">
                             <span class="message-author">{{ message.mine ? t('public.track.you') : t('public.track.support') }}</span>
-                            <span class="message-time">{{ message.created_at ? message.created_at|date('j M Y, H:i') : '—' }}</span>
+                            <span class="message-time">{% if message.created_at %}<time datetime="{{ message.created_at }}">{{ message.created_at|date('j M Y, H:i', timezone) }}</time>{% else %}—{% endif %}</span>
                         </div>
                         <p class="message-body">{{ message.body }}</p>
                     </li>
                 {% endfor %}
             </ul>
+            <p class="field-hint">{{ t('public.track.times', {zone: 'now'|date('T', timezone)}) }}</p>
         {% else %}
             <p class="muted">{{ t('public.track.no_messages') }}</p>
         {% endif %}
 
         {% if ticket.can_reply %}
-            <form class="message-form" method="post" action="{{ form_action }}">
+            <form class="message-form" method="post" action="{{ form_action }}" data-submit-once>
                 {{ csrf_field() }}
 
                 <div class="field">
@@ -45,11 +50,13 @@
                 </div>
 
                 <div class="form-actions">
-                    <button class="button" type="submit">{{ t('public.track.reply_submit') }}</button>
+                    <button class="button" type="submit" data-label="{{ t('public.track.reply_submit') }}" data-busy-label="{{ t('public.track.sending') }}">{{ t('public.track.reply_submit') }}</button>
                 </div>
             </form>
-        {% else %}
+        {% elseif ticket.status.code == 'closed' %}
             <p class="muted">{{ t('public.track.closed') }}</p>
+        {% else %}
+            <p class="muted">{{ t('public.track.replies_off') }}</p>
         {% endif %}
     </section>
 

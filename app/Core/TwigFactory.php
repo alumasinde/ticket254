@@ -7,6 +7,7 @@ namespace App\Core;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\Markup;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 final class TwigFactory
@@ -49,6 +50,11 @@ final class TwigFactory
 
     private function registerFunctions(): void
     {
+        $this->environment->addFilter(new TwigFilter(
+            'ago',
+            static fn (?string $utc): string => \App\Support\Ago::format($utc),
+        ));
+
         $this->environment->addFunction(new TwigFunction(
             'route',
             static fn (string $name, array $parameters = []): string => route($name, $parameters),

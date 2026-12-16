@@ -35,12 +35,20 @@ final class TrackingController extends PublicPageController
 
         return $this->page('public/track.twig', [
             'workspace_name' => (string) $result['tenant']['name'],
+            // Messages are stored in UTC; show them in the workspace's own
+            // time zone (EAT for most Kenyan teams), not the server's.
+            'timezone' => self::zone((string) ($result['tenant']['timezone'] ?? 'UTC')),
             'ticket' => $result['data'],
             'token' => $token,
             'form_action' => '/track/' . rawurlencode($token),
             'language_urls' => $this->languageUrls($request),
             'errors' => session('errors') ?? [],
         ]);
+    }
+
+    private static function zone(string $timezone): string
+    {
+        return in_array($timezone, \DateTimeZone::listIdentifiers(), true) ? $timezone : 'UTC';
     }
 
     public function reply(Request $request, string $token): Response

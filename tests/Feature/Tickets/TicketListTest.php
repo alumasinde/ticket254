@@ -241,6 +241,19 @@ final class TicketListTest extends TestCase
         $this->assertStringNotContainsString('Towels missing from room 12', $filtered->content());
     }
 
+    public function test_page_shows_how_long_ago_each_ticket_last_changed(): void
+    {
+        [$fixture] = $this->seededWorkspace();
+        $this->db()->statement(
+            'UPDATE tickets SET created_at = UTC_TIMESTAMP() - INTERVAL 2 DAY, updated_at = UTC_TIMESTAMP() - INTERVAL 3 HOUR WHERE tenant_id = ?',
+            [$fixture['tenant_id']],
+        );
+
+        $content = $this->get('/app/tickets')->content();
+
+        $this->assertStringContainsString('updated 3 h ago', $content);
+    }
+
     public function test_page_pagination_links_keep_active_filters(): void
     {
         $this->seededWorkspace();

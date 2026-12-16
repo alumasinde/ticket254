@@ -169,6 +169,9 @@
                                 · {{ row.requester.name }}
                                 {% if row.team %}· {{ row.team.name }}{% endif %}
                                 · {{ row.created_at ? row.created_at|date('j M, H:i', workspace.timezone) : '—' }}
+                                {% if row.updated_at and row.updated_at != row.created_at %}
+                                    · <span class="q-updated" title="Last activity {{ row.updated_at|date('j M Y, H:i', workspace.timezone) }}">updated {{ row.updated_at|ago }}</span>
+                                {% endif %}
                             </span>
                         </td>
                         <td class="q-status"><span class="badge status-{{ row.status.code }}">{{ row.status.label }}</span></td>
