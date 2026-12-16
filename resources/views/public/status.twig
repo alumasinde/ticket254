@@ -1,0 +1,80 @@
+{% extends 'layouts/public.twig' %}
+
+{% set labels = {up: 'All systems working', degraded: 'Working, with some problems', down: 'Service is down'} %}
+{% set components = [
+    {key: 'app', name: 'Website and app'},
+    {key: 'database', name: 'Database'},
+    {key: 'email_queue', name: 'Email notifications'},
+    {key: 'storage', name: 'File storage'},
+    {key: 'disk', name: 'Disk space'},
+] %}
+
+{% block title %}Status — {{ config('app.name') }}{% endblock %}
+
+{% block content %}
+<div class="status-wrap">
+    <section class="status-banner status-banner-{{ health.status }}" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+            <h1 class="status-title">{{ labels[health.status] }}</h1>
+            <p class="status-checked">Checked <time datetime="{{ health.checked_at }}">{{ health.checked_at|date('j M Y, H:i', timezone) }}</time> East Africa Time.</p>
+        </div>
+    </section>
+
+    <section class="panel status-panel" aria-labelledby="components-title">
+        <h2 id="components-title">Components</h2>
+        <ul class="status-list">
+            {% for component in components %}
+                {% set check = health.checks[component.key] %}
+                <li class="status-row">
+                    <span class="status-name">{{ component.name }}</span>
+                    <span class="status-detail">
+                        {% if component.key == 'database' and check.ok %}Answering in {{ check.latency_ms }} ms
+                        {% elseif component.key == 'disk' and check.free_percent is not null %}{{ check.free_percent }}% free
+                        {% elseif component.key == 'email_queue' and not check.ok and check.backlog %}{{ check.backlog }} delayed or failed
+                        {% endif %}
+                    </span>
+                    <span class="status-pill status-pill-{{ check.ok ? 'up' : (component.key == 'database' ? 'down' : 'degraded') }}">
+                        {{ check.ok ? 'Working' : (component.key == 'database' ? 'Down' : 'Needs attention') }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+        <dl class="status-facts">
+            <div>
+                <dt>Server uptime</dt>
+                <dd>{{ uptime_text ?? 'Not available' }}</dd>
+            </div>
+            <div>
+                <dt>Uptime, last {{ history_days }} days</dt>
+                <dd>{{ history and history.percent is not null ? history.percent ~ '%' : 'No checks yet' }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="panel status-panel" aria-labelledby="history-title">
+        <h2 id="history-title">Last {{ history_days }} days</h2>
+        {% if history and history.checks > 0 %}
+            <ol class="uptime-bars" aria-label="Daily uptime, oldest first">
+                {% for day in history.days %}
+                    {% set level = day.total == 0 ? 'none' : (day.down == 0 ? (day.degraded == 0 ? 'up' : 'degraded') : (day.percent >= 99 ? 'degraded' : 'down')) %}
+                    {% set label = day.date|date('j M Y') ~ ': ' ~ (day.total == 0 ? 'no checks' : day.percent ~ '% up, ' ~ day.total ~ ' checks') %}
+                    <li class="uptime-bar uptime-bar-{{ level }}" title="{{ label }}"><span class="visually-hidden">{{ label }}</span></li>
+                {% endfor %}
+            </ol>
+            <div class="uptime-scale" aria-hidden="true">
+                <span>{{ (history.days|first).date|date('j M') }}</span>
+                <span>Today</span>
+            </div>
+            <p class="field-hint">
+                Green: working all day. Amber: slow or partly working. Red: down for part of the day. Grey: no checks recorded.
+                {% if history.last_down %}Last outage recorded {{ history.last_down|date('j M Y, H:i', timezone) }}.{% endif %}
+            </p>
+        {% elseif history %}
+            <p class="muted">No checks have been recorded yet. History appears here once the scheduled check runs.</p>
+        {% else %}
+            <p class="muted">History is unavailable while the database is down.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

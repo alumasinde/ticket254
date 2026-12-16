@@ -1354,3 +1354,105 @@ html.js .features .feature:nth-child(3n) {
         padding-right: 1.1rem;
     }
 }
+
+/* Service status page */
+.status-wrap {
+    display: grid;
+    gap: 1rem;
+    width: min(100%, 46rem);
+    margin: 0 auto;
+}
+
+.status-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--success-line);
+    border-radius: var(--radius);
+    background: var(--success-soft);
+}
+
+.status-banner-degraded { border-color: var(--warning-line); background: var(--warning-soft); }
+.status-banner-down { border-color: var(--danger-line); background: var(--danger-soft); }
+
+.status-dot {
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--success);
+}
+
+.status-banner-degraded .status-dot { background: var(--warning); }
+.status-banner-down .status-dot { background: var(--danger); }
+
+.status-title { margin: 0; font-size: 1.25rem; }
+.status-checked { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.9rem; }
+.status-panel h2 { margin-top: 0; font-size: 1rem; }
+
+.status-list { margin: 0; padding: 0; list-style: none; }
+
+.status-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--rule);
+}
+
+.status-row:first-child { border-top: 0; }
+.status-detail { color: var(--muted); font-size: 0.875rem; text-align: right; }
+
+.status-pill {
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pill-up { color: var(--success); background: var(--success-soft); }
+.status-pill-degraded { color: var(--warning); background: var(--warning-soft); }
+.status-pill-down { color: var(--danger); background: var(--danger-soft); }
+
+.status-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+}
+
+.status-facts div { padding: 0.75rem; border-radius: var(--radius); background: var(--surface-tint); }
+.status-facts dt { color: var(--muted); font-size: 0.8rem; }
+.status-facts dd { margin: 0.15rem 0 0; font-weight: 600; }
+
+.uptime-bars {
+    display: grid;
+    grid-template-columns: repeat(90, 1fr);
+    gap: 2px;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.uptime-bar { border-radius: 2px; background: var(--rule-strong); }
+.uptime-bar-up { background: var(--success); }
+.uptime-bar-degraded { background: var(--amber); }
+.uptime-bar-down { background: var(--danger); }
+
+.uptime-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 40rem) {
+    .status-row { grid-template-columns: 1fr auto; }
+    .status-detail { grid-column: 1; grid-row: 2; text-align: left; }
+    .uptime-bars { gap: 1px; height: 1.75rem; }
+}

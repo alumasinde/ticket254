@@ -6,6 +6,7 @@ use App\Core\Router;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\PublicSite\InvitationController;
 use App\Http\Controllers\PublicSite\RequestController;
+use App\Http\Controllers\PublicSite\StatusController;
 use App\Http\Controllers\PublicSite\TrackingController;
 
 /** @var Router $router */
@@ -54,3 +55,10 @@ $router->get('/invite/{token}', [InvitationController::class, 'show'])
 $router->post('/invite/{token}', [InvitationController::class, 'accept'])
     ->name('public.invite.accept')
     ->middleware('csrf');
+
+// Service status. Public and read-only: state, timings and uptime only.
+$router->get('/health', [StatusController::class, 'health'])
+    ->name('health');
+
+$router->get('/status', [StatusController::class, 'show'])
+    ->name('status');
