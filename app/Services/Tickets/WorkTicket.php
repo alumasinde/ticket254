@@ -175,7 +175,7 @@ final class WorkTicket
             throw new ForbiddenException();
         }
 
-        $to = trim((string) ($input['status'] ?? ''));
+        $to = trim(\App\Support\Input::text($input['status'] ?? ''));
         $target = $this->references->statusByCode($to);
 
         if ($target === null) {
@@ -189,7 +189,7 @@ final class WorkTicket
             throw new InvalidTransitionException($from, $to, $allowed);
         }
 
-        $note = trim((string) ($input['note'] ?? ''));
+        $note = trim(\App\Support\Input::text($input['note'] ?? ''));
 
         if ($note !== '' && !$ctx->can('tickets.note')) {
             throw new ForbiddenException();
@@ -249,7 +249,7 @@ final class WorkTicket
             throw new ForbiddenException();
         }
 
-        $code = trim((string) ($input['priority'] ?? ''));
+        $code = trim(\App\Support\Input::text($input['priority'] ?? ''));
         $priority = $this->references->priorityByCode($code);
 
         if ($priority === null) {
@@ -318,7 +318,7 @@ final class WorkTicket
     public function addMessage(TenantContext $ctx, string $reference, array $input): array
     {
         $row = $this->load($ctx, $reference);
-        $visibility = (string) ($input['visibility'] ?? 'public');
+        $visibility = \App\Support\Input::text($input['visibility'] ?? 'public');
 
         if (!in_array($visibility, ['public', 'internal'], true)) {
             throw new ValidationException(['visibility' => 'Choose a public reply or an internal note.']);
@@ -330,7 +330,7 @@ final class WorkTicket
             throw new ForbiddenException();
         }
 
-        $body = trim((string) ($input['body'] ?? ''));
+        $body = trim(\App\Support\Input::text($input['body'] ?? ''));
 
         if ($body === '') {
             throw new ValidationException(['body' => 'Write a message before sending.']);

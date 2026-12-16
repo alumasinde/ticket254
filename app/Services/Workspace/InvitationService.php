@@ -69,13 +69,13 @@ final class InvitationService
             );
         }
 
-        $email = strtolower(trim((string) ($input['email'] ?? '')));
+        $email = strtolower(trim(\App\Support\Input::text($input['email'] ?? '')));
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > 254) {
             throw new ValidationException(['email' => 'Enter a valid email address.']);
         }
 
-        $role = strtolower(trim((string) ($input['role'] ?? 'agent')));
+        $role = strtolower(trim(\App\Support\Input::text($input['role'] ?? 'agent')));
 
         if (!in_array($role, ['owner', 'admin', 'agent'], true)) {
             throw new ValidationException(['role' => 'Choose owner, admin or agent.']);
@@ -265,9 +265,9 @@ final class InvitationService
                         throw new ForbiddenException('Sign out before accepting this invitation.');
                     }
 
-                    $firstName = trim((string) ($input['first_name'] ?? ''));
-                    $lastName = trim((string) ($input['last_name'] ?? ''));
-                    $password = (string) ($input['password'] ?? '');
+                    $firstName = trim(\App\Support\Input::text($input['first_name'] ?? ''));
+                    $lastName = trim(\App\Support\Input::text($input['last_name'] ?? ''));
+                    $password = \App\Support\Input::text($input['password'] ?? '');
                     $confirmation = $input['password_confirmation'] ?? null;
 
                     if ($firstName === '' || mb_strlen($firstName) > 100) {

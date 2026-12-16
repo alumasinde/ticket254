@@ -34,13 +34,13 @@ final class RegisterWorkspace
      */
     public function execute(array $data): array
     {
-        $firstName = trim((string) ($data['first_name'] ?? ''));
-        $lastName = trim((string) ($data['last_name'] ?? ''));
-        $email = strtolower(trim((string) ($data['email'] ?? '')));
-        $password = (string) ($data['password'] ?? '');
-        $workspaceName = trim((string) ($data['workspace_name'] ?? ''));
-        $slug = trim((string) ($data['slug'] ?? ''));
-        $timezone = trim((string) ($data['timezone'] ?? ''));
+        $firstName = trim(\App\Support\Input::text($data['first_name'] ?? ''));
+        $lastName = trim(\App\Support\Input::text($data['last_name'] ?? ''));
+        $email = strtolower(trim(\App\Support\Input::text($data['email'] ?? '')));
+        $password = \App\Support\Input::text($data['password'] ?? '');
+        $workspaceName = trim(\App\Support\Input::text($data['workspace_name'] ?? ''));
+        $slug = trim(\App\Support\Input::text($data['slug'] ?? ''));
+        $timezone = trim(\App\Support\Input::text($data['timezone'] ?? ''));
 
         if ($timezone === '') {
             $timezone = 'Africa/Nairobi';

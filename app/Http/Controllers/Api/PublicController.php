@@ -59,7 +59,7 @@ final class PublicController
 
     public function reply(Request $request, string $token): Response
     {
-        $result = $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip(), $request->header('Host'));
+        $result = $this->tracking->reply($token, $request->string('body', ''), $request->ip(), $request->header('Host'));
 
         return Response::json(['data' => $result['data']], 201);
     }
@@ -79,7 +79,7 @@ final class PublicController
 
         return Response::json([
             'data' => [
-                'available' => $this->settings->slugAvailable((string) $request->input('slug', '')),
+                'available' => $this->settings->slugAvailable($request->string('slug', '')),
             ],
         ]);
     }

@@ -46,7 +46,7 @@ final class TrackingController extends PublicPageController
     public function reply(Request $request, string $token): Response
     {
         try {
-            $this->tracking->reply($token, (string) $request->input('body', ''), $request->ip(), $request->header('Host'));
+            $this->tracking->reply($token, $request->string('body', ''), $request->ip(), $request->header('Host'));
         } catch (HttpException $exception) {
             if ($exception->status === 403) {
                 return $this->unavailable($request, (string) ($exception->context['workspace_name'] ?? ''));

@@ -60,13 +60,13 @@ final class PublicRequestService
     {
         $tenantId = (int) $tenant['id'];
 
-        if (trim((string) ($input['website'] ?? '')) !== '') {
+        if (trim(\App\Support\Input::text($input['website'] ?? '')) !== '') {
             throw new ValidationException(['website' => 'Leave this field empty.']);
         }
 
         $this->validate($input);
 
-        $email = strtolower(trim((string) ($input['requester_email'] ?? '')));
+        $email = strtolower(trim(\App\Support\Input::text($input['requester_email'] ?? '')));
 
         if ($email !== '' && !$this->settings->allowsEmailDomain($tenant, $email)) {
             $hint = $this->settings->all($tenant)['allowed_email_domains'][0] ?? '';
@@ -110,11 +110,11 @@ final class PublicRequestService
     private function validate(array $input): void
     {
         $errors = [];
-        $name = trim((string) ($input['requester_name'] ?? ''));
-        $email = strtolower(trim((string) ($input['requester_email'] ?? '')));
-        $subject = trim((string) ($input['subject'] ?? ''));
-        $description = trim((string) ($input['description'] ?? ''));
-        $phone = trim((string) ($input['requester_phone'] ?? ''));
+        $name = trim(\App\Support\Input::text($input['requester_name'] ?? ''));
+        $email = strtolower(trim(\App\Support\Input::text($input['requester_email'] ?? '')));
+        $subject = trim(\App\Support\Input::text($input['subject'] ?? ''));
+        $description = trim(\App\Support\Input::text($input['description'] ?? ''));
+        $phone = trim(\App\Support\Input::text($input['requester_phone'] ?? ''));
 
         if ($name === '') {
             $errors['requester_name'] = 'Enter your name.';

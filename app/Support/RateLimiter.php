@@ -45,8 +45,23 @@ final class RateLimiter
         )->rowCount();
     }
 
+    /**
+     * rate_limits.limiter_key is VARCHAR(190). Keys built from user input,
+     * like a very long login email, are shortened to a readable prefix plus a
+     * hash so the insert cannot fail and two long keys never share a bucket.
+     */
+    public static function storageKey(string $key): string
+    {
+        if (strlen($key) <= 190) {
+            return $key;
+        }
+
+        return mb_strcut($key, 0, 120, 'UTF-8') . '#' . hash('sha256', $key);
+    }
+
     private function hit(string $key, int $maxAttempts, int $decaySeconds): ?int
     {
+        $key = self::storageKey($key);
         $now = time();
         $nowSql = gmdate('Y-m-d H:i:s', $now);
         $expiresSql = gmdate('Y-m-d H:i:s', $now + max(1, $decaySeconds));

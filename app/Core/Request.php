@@ -182,6 +182,15 @@ final class Request
     }
 
     /**
+     * A text field. Arrays and objects read as empty so a crafted
+     * field[]=x cannot crash a string cast further down.
+     */
+    public function string(string $key, string $default = ''): string
+    {
+        return \App\Support\Input::text($this->input($key), $default);
+    }
+
+    /**
      * @param list<string> $keys
      * @return array<string, mixed>
      */

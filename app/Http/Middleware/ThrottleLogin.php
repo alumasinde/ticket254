@@ -19,7 +19,7 @@ final class ThrottleLogin implements Middleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        $email = strtolower(trim((string) $request->input('email', '')));
+        $email = strtolower(trim($request->string('email', '')));
         $keys = ['login:ip:' . $request->ip()];
 
         if ($email !== '') {

@@ -198,7 +198,7 @@ final class DirectoryService
     public function createSite(TenantContext $ctx, array $input, Request $request): array
     {
         $name = $this->name($input, 'site');
-        $address = $this->nullable((string) ($input['address'] ?? ''));
+        $address = $this->nullable(\App\Support\Input::text($input['address'] ?? ''));
 
         if ($this->sites->nameExists($ctx, $name)) {
             throw new ValidationException(['name' => 'A site with this name already exists.']);
@@ -236,7 +236,7 @@ final class DirectoryService
         }
 
         if (array_key_exists('address', $input)) {
-            $data['address'] = $this->nullable((string) $input['address']);
+            $data['address'] = $this->nullable(\App\Support\Input::text($input['address']));
         }
 
         if (array_key_exists('status', $input)) {
@@ -491,7 +491,7 @@ final class DirectoryService
      */
     private function name(array $input, string $label): string
     {
-        $name = trim((string) ($input['name'] ?? ''));
+        $name = trim(\App\Support\Input::text($input['name'] ?? ''));
 
         if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
             throw new ValidationException(['name' => 'Enter a name between 2 and 120 characters.']);

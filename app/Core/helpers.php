@@ -110,7 +110,13 @@ function old(string $key, mixed $default = null): mixed
 {
     $input = app(SessionInterface::class)->get('_old_input', []);
 
-    return is_array($input) && array_key_exists($key, $input) ? $input[$key] : $default;
+    if (!is_array($input) || !array_key_exists($key, $input)) {
+        return $default;
+    }
+
+    // Templates print old values straight into fields; a crafted field[]=x
+    // would otherwise crash the page that re-renders the form.
+    return is_scalar($input[$key]) || $input[$key] === null ? $input[$key] : $default;
 }
 
 function flash(string $key, mixed $default = null): mixed

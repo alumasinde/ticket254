@@ -64,10 +64,10 @@ final class SettingsController extends WorkspaceController
     public function updateSlug(Request $request, TenantContext $context): Response
     {
         $tenant = $this->tenant($context);
-        $this->settings->changeSlug($tenant, (string) $request->input('slug', ''));
+        $this->settings->changeSlug($tenant, $request->string('slug', ''));
         $this->audit->record($request, $context->tenantId, $context->userId, 'settings.slug_changed', 'tenant', $context->tenantId, [
             'from' => (string) $tenant['slug'],
-            'to' => (string) $request->input('slug', ''),
+            'to' => $request->string('slug', ''),
         ]);
 
         return redirect(route('settings.show'))->with('success', 'Workspace address updated. Old links redirect here.');

@@ -17,7 +17,7 @@ final class InvitationController
     public function accept(Request $request): Response
     {
         $result = $this->invitations->accept(
-            (string) $request->input('token', ''),
+            $request->string('token', ''),
             $request->all(),
             $request,
         );

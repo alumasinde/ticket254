@@ -62,7 +62,7 @@ final class DemoController
 
     public function start(Request $request): Response
     {
-        $role = self::ROLES[(string) $request->input('role', '')] ?? null;
+        $role = self::ROLES[$request->string('role', '')] ?? null;
 
         if ($role === null) {
             return redirect(route('demo.show'))->withErrors(['role' => 'Choose a role to continue.']);

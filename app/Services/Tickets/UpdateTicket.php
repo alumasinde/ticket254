@@ -57,7 +57,7 @@ final class UpdateTicket
         $changed = [];
 
         if (array_key_exists('subject', $input)) {
-            $subject = trim((string) $input['subject']);
+            $subject = trim(\App\Support\Input::text($input['subject']));
 
             if ($subject === '') {
                 throw new ValidationException(['subject' => 'Enter the ticket subject.']);
@@ -70,7 +70,7 @@ final class UpdateTicket
         }
 
         if (array_key_exists('description', $input)) {
-            $description = trim((string) $input['description']);
+            $description = trim(\App\Support\Input::text($input['description']));
 
             if ($description === '') {
                 throw new ValidationException(['description' => 'Enter the ticket description.']);

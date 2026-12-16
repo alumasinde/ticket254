@@ -95,11 +95,11 @@ final class CreateTicket
         callable $reload,
         callable $loadEvents,
     ): array {
-        $requesterName = trim((string) ($input['requester_name'] ?? ''));
-        $requesterEmail = strtolower(trim((string) ($input['requester_email'] ?? '')));
+        $requesterName = trim(\App\Support\Input::text($input['requester_name'] ?? ''));
+        $requesterEmail = strtolower(trim(\App\Support\Input::text($input['requester_email'] ?? '')));
         $requesterPhone = $this->nullableText($input['requester_phone'] ?? null);
-        $subject = trim((string) ($input['subject'] ?? ''));
-        $description = trim((string) ($input['description'] ?? ''));
+        $subject = trim(\App\Support\Input::text($input['subject'] ?? ''));
+        $description = trim(\App\Support\Input::text($input['description'] ?? ''));
         $categoryId = $this->nullableId($input['category_id'] ?? null);
         $siteId = $this->nullableId($input['site_id'] ?? null);
         $teamId = $allowRoutingChoice ? $this->nullableId($input['team_id'] ?? null) : null;

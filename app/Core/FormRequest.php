@@ -82,6 +82,11 @@ abstract class FormRequest
         return $this->request->input($key, $default);
     }
 
+    public function string(string $key, string $default = ''): string
+    {
+        return $this->request->string($key, $default);
+    }
+
     /**
      * @return array<string, mixed>
      */

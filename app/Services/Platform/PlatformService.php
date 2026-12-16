@@ -37,8 +37,8 @@ final class PlatformService
      */
     public function tenants(array $query): array
     {
-        $status = trim((string) ($query['status'] ?? ''));
-        $q = trim((string) ($query['q'] ?? ''));
+        $status = trim(\App\Support\Input::text($query['status'] ?? ''));
+        $q = trim(\App\Support\Input::text($query['q'] ?? ''));
 
         return array_map($this->present(...), $this->platform->tenants([
             'status' => $status === '' ? null : $status,
@@ -74,7 +74,7 @@ final class PlatformService
     public function suspend(int $id, array $input, Request $request, int $actorId): array
     {
         $tenant = $this->tenant($id);
-        $reason = trim((string) ($input['reason'] ?? 'Suspended by a platform administrator.'));
+        $reason = trim(\App\Support\Input::text($input['reason'] ?? 'Suspended by a platform administrator.'));
 
         if (mb_strlen($reason) < 3 || mb_strlen($reason) > 255) {
             throw new ValidationException(['reason' => 'Enter a reason between 3 and 255 characters.']);
@@ -121,14 +121,14 @@ final class PlatformService
     {
         $this->tenant($id);
 
-        $planCode = trim((string) ($input['plan_code'] ?? ''));
+        $planCode = trim(\App\Support\Input::text($input['plan_code'] ?? ''));
         $plan = $planCode === '' ? null : $this->platform->planByCode($planCode);
 
         if ($plan === null) {
             throw new ValidationException(['plan_code' => 'Choose a valid plan.']);
         }
 
-        $status = trim((string) ($input['status'] ?? 'active'));
+        $status = trim(\App\Support\Input::text($input['status'] ?? 'active'));
 
         if (!in_array($status, self::SUBSCRIPTION_STATUSES, true)) {
             throw new ValidationException([
@@ -136,7 +136,7 @@ final class PlatformService
             ]);
         }
 
-        $periodEnd = $this->date((string) ($input['current_period_end'] ?? ''), 'current_period_end');
+        $periodEnd = $this->date(\App\Support\Input::text($input['current_period_end'] ?? ''), 'current_period_end');
         $current = $this->platform->subscription($id);
 
         $this->platform->saveSubscription($id, [
@@ -145,7 +145,7 @@ final class PlatformService
             'current_period_start' => $current['current_period_start'] ?? gmdate('Y-m-d H:i:s'),
             'current_period_end' => $periodEnd,
             'cancelled_at' => $status === 'cancelled' ? gmdate('Y-m-d H:i:s') : null,
-            'notes' => mb_substr(trim((string) ($input['notes'] ?? '')), 0, 255) ?: null,
+            'notes' => mb_substr(trim(\App\Support\Input::text($input['notes'] ?? '')), 0, 255) ?: null,
         ]);
 
         $this->audit->record($request, $id, $actorId, 'tenant.subscription_updated', 'tenant', $id, [

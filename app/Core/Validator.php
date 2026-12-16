@@ -167,7 +167,7 @@ final class Validator
 
         $allowed = explode(',', $parameter);
 
-        return in_array((string) $value, $allowed, true) ? null : implode(', ', $allowed);
+        return is_scalar($value) && in_array((string) $value, $allowed, true) ? null : implode(', ', $allowed);
     }
 
     private function checkRegex(mixed $value, ?string $parameter): ?string

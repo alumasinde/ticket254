@@ -62,11 +62,11 @@ final class MemberService
         }
 
         if ($hasRole) {
-            $this->changeRole($ctx, $userId, $current, (string) $input['role'], $request);
+            $this->changeRole($ctx, $userId, $current, \App\Support\Input::text($input['role']), $request);
         }
 
         if ($hasStatus) {
-            $this->changeStatus($ctx, $userId, $current, (string) $input['status'], $request);
+            $this->changeStatus($ctx, $userId, $current, \App\Support\Input::text($input['status']), $request);
         }
 
         return $this->view($this->membership($ctx, $userId));

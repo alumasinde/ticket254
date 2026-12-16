@@ -32,8 +32,8 @@ final class PlatformController
         return $this->page('platform/tenants.twig', [
             'tenants' => $this->platform->tenants($request->query()),
             'filters' => [
-                'status' => (string) ($request->query()['status'] ?? ''),
-                'q' => (string) ($request->query()['q'] ?? ''),
+                'status' => \App\Support\Input::text($request->query()['status'] ?? ''),
+                'q' => \App\Support\Input::text($request->query()['q'] ?? ''),
             ],
         ], 'tenants');
     }

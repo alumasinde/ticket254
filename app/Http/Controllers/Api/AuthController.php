@@ -51,8 +51,8 @@ final class AuthController
     public function login(LoginRequest $request): Response
     {
         $result = $this->loginUser->attempt(
-            (string) $request->input('email'),
-            (string) $request->input('password'),
+            $request->string('email'),
+            $request->string('password'),
         );
 
         if ($result === null) {

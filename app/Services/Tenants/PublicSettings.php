@@ -53,7 +53,7 @@ final class PublicSettings
      */
     public function updatePublicForm(array $tenant, array $input): array
     {
-        $mode = (string) ($input['mode'] ?? $tenant['public_form_mode']);
+        $mode = \App\Support\Input::text($input['mode'] ?? $tenant['public_form_mode']);
 
         if (!in_array($mode, ['slug', 'private'], true)) {
             throw new ValidationException(['mode' => 'Choose the readable slug or the private link.']);
@@ -93,8 +93,8 @@ final class PublicSettings
      */
     public function updateProfile(array $tenant, array $input): array
     {
-        $name = trim((string) ($input['name'] ?? ''));
-        $timezone = trim((string) ($input['timezone'] ?? ''));
+        $name = trim(\App\Support\Input::text($input['name'] ?? ''));
+        $timezone = trim(\App\Support\Input::text($input['timezone'] ?? ''));
 
         if ($name === '') {
             throw new ValidationException(['name' => 'Enter the workspace name.']);
@@ -104,7 +104,7 @@ final class PublicSettings
             throw new ValidationException(['timezone' => 'Choose a valid timezone.']);
         }
 
-        $email = strtolower(trim((string) ($input['contact_email'] ?? '')));
+        $email = strtolower(trim(\App\Support\Input::text($input['contact_email'] ?? '')));
 
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new ValidationException(['contact_email' => 'Enter a valid contact email.']);
@@ -114,7 +114,7 @@ final class PublicSettings
             'name' => $name,
             'timezone' => $timezone,
             'contact_email' => $email === '' ? null : $email,
-            'contact_phone' => $this->nullable((string) ($input['contact_phone'] ?? '')),
+            'contact_phone' => $this->nullable(\App\Support\Input::text($input['contact_phone'] ?? '')),
         ]);
 
         return $this->view($this->reload((int) $tenant['id']));
