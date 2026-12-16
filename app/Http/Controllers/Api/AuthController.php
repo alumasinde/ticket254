@@ -13,6 +13,7 @@ use App\Repositories\UserRepository;
 use App\Services\Auth\LoginUser;
 use App\Services\Auth\RegisterWorkspace;
 use App\Services\Auth\SessionAuth;
+use App\Services\Auth\SignupLimit;
 use App\Services\Tenants\TenantContext;
 
 final class AuthController
@@ -23,12 +24,17 @@ final class AuthController
         private readonly SessionAuth $auth,
         private readonly UserRepository $users,
         private readonly TenantRepository $tenants,
+        private readonly SignupLimit $signupLimit,
     ) {
     }
 
     public function register(RegisterRequest $request): Response
     {
-        $result = $this->registerWorkspace->execute($request->validated());
+        $ip = $request->request()->ip();
+        $this->signupLimit->ensureAllowed($ip);
+
+        $result = $this->registerWorkspace->execute($request->validated(), verifyEmail: true);
+        $this->signupLimit->record($ip);
 
         $this->auth->start((int) $result['user']['id'], (int) $result['tenant']['id'], 1);
 
@@ -42,6 +48,7 @@ final class AuthController
                     'public_form_url' => rtrim((string) config('app.url'), '/')
                         . '/request/' . $result['tenant']['slug'],
                     'timezone' => $result['tenant']['timezone'],
+                    'email_verified' => $result['email_verified'],
                 ],
                 'role' => $result['role'],
             ],

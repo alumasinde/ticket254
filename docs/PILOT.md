@@ -102,6 +102,12 @@ audit page.
 - [ ] TLS certificate valid; HTTP redirects to HTTPS at the proxy
 - [ ] `php hd migrate:status` shows every migration applied
 - [ ] Worker and backup jobs scheduled (below)
+- [ ] Real mail configured (`MAIL_DRIVER=smtp` and `MAIL_*`): new sign-ups
+      cannot invite staff or send email until they open the confirmation link
+- [ ] `DEMO_ENABLED` left empty or `false` so `/demo` is off
+- [ ] `REGISTER_MAX_PER_IP` checked: behind a proxy every visitor may share
+      one address, so either confirm the app sees real client addresses or
+      raise the cap / set it to 0
 - [ ] Demo credentials changed or the demo workspace removed before real staff
       on-boarding (there is no delete-workspace command; drop the demo tenant in
       SQL or rebuild the database if it was only a demo)

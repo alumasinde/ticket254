@@ -18,7 +18,7 @@ final class OutboxWorker
      * link in a table that operators and backups read is a standing way into
      * the ticket. Drop it once the row is finished.
      */
-    private const REDACT_PAYLOAD = "JSON_REMOVE(payload, '$.tracking_url')";
+    private const REDACT_PAYLOAD = "JSON_REMOVE(payload, '$.tracking_url', '$.verify_url')";
 
     private const RETRY_DELAYS = [60, 300, 1800, 7200, 43200];
 

@@ -25,14 +25,19 @@ final class RegisterWorkspace
         private readonly RoleRepository $roles,
         private readonly TicketCounterRepository $counters,
         private readonly WorkspaceTemplate $template,
+        private readonly EmailVerification $verification,
     ) {
     }
 
     /**
+     * Public sign-up passes $verifyEmail = true: the workspace waits, with its
+     * emails held, until the owner opens the link we send. Seeders and
+     * internal tools leave it false.
+     *
      * @param array<string, mixed> $data
-     * @return array{user: array<string, mixed>, tenant: array<string, mixed>, role: string}
+     * @return array{user: array<string, mixed>, tenant: array<string, mixed>, role: string, email_verified: bool}
      */
-    public function execute(array $data): array
+    public function execute(array $data, bool $verifyEmail = false): array
     {
         $firstName = trim(\App\Support\Input::text($data['first_name'] ?? ''));
         $lastName = trim(\App\Support\Input::text($data['last_name'] ?? ''));
@@ -62,6 +67,7 @@ final class RegisterWorkspace
                 $slug,
                 $timezone,
                 $ownerRoleId,
+                $verifyEmail,
             ): array {
                 $userId = $this->users->create([
                     'first_name' => $firstName,
@@ -82,6 +88,10 @@ final class RegisterWorkspace
                 $this->counters->createForTenant($tenantId);
                 $this->template->apply($tenantId);
 
+                if ($verifyEmail) {
+                    $this->verification->issue($userId, $tenantId);
+                }
+
                 return [
                     'user' => [
                         'id' => $userId,
@@ -96,6 +106,7 @@ final class RegisterWorkspace
                         'timezone' => $timezone,
                     ],
                     'role' => 'owner',
+                    'email_verified' => !$verifyEmail,
                 ];
             });
         } catch (PDOException $exception) {

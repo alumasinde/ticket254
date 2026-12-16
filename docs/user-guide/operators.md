@@ -102,6 +102,35 @@ on the next successful run.
 To remove the feature, delete the cron line and run
 `DROP TABLE IF EXISTS uptime_checks;`.
 
+## Sign-up protection
+
+Anyone can create a workspace at `/register`. Three things keep that from
+being used to send spam:
+
+- **Email check.** A new workspace's emails are held, and it can't invite
+  staff, until its owner opens the link we email them. Held mail sits in
+  `notification_outbox` with status `held` and is released when they confirm.
+  Workspaces made by the seeders, or that existed before this change, are not
+  affected.
+- **A cap per IP address.** One address can create `REGISTER_MAX_PER_IP`
+  workspaces (default 3) per `REGISTER_WINDOW_HOURS` (default 24). Set it to
+  `0` to turn the cap off. The app reads the visitor's address from the
+  connection itself, so behind a reverse proxy or Cloudflare every visitor
+  may look like the proxy and share one allowance. Check that before going
+  live.
+- **No public demo.** `/demo` is off when `APP_ENV=production` unless you set
+  `DEMO_ENABLED=true`.
+
+Mail must be set up (`MAIL_DRIVER=smtp` and the `MAIL_*` settings, plus the
+worker cron) or new owners never get their link. To confirm someone by hand,
+run in MariaDB:
+
+```sql
+UPDATE tenants SET awaiting_verification = 0 WHERE slug = 'their-slug';
+UPDATE notification_outbox o JOIN tenants t ON t.id = o.tenant_id
+   SET o.status = 'pending' WHERE t.slug = 'their-slug' AND o.status = 'held';
+```
+
 ## Demo data
 
 To show HudumaDesk to someone, load the Kenyan demo into a **fresh, empty
@@ -117,3 +146,6 @@ with staff in every role and 380 tickets over the last 90 days.
 `--with-uptime` fills 90 days of status history. All email addresses end
 in `.example`, so no mail can reach anyone. The command prints every
 sign-in email.
+
+The public `/demo` page (a shared workspace anyone can open without signing
+up) is off in production. Set `DEMO_ENABLED=true` to show it there.

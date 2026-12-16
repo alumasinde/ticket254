@@ -272,6 +272,15 @@
 {% block main_class %}app-main{% endblock %}
 
 {% block extra_flash %}
+    {% if workspace is defined and workspace and workspace.awaiting_verification|default(0) %}
+        <div class="flash flash-warning verify-banner" role="status">
+            <p><strong>Confirm your email address.</strong> We sent you a link. Until you open it, emails from this workspace wait in a queue and you can't invite teammates.</p>
+            <form method="post" action="{{ route('verify.resend') }}">
+                {{ csrf_field() }}
+                <button type="submit" class="button button-quiet">Send the link again</button>
+            </form>
+        </div>
+    {% endif %}
     {% if errors is defined and errors %}
         <p class="flash flash-error" role="alert">{{ errors|length == 1 ? errors|first : 'Please fix the highlighted fields.' }}</p>
     {% endif %}

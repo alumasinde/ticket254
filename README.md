@@ -34,7 +34,8 @@ composer serve       # http://127.0.0.1:8099
 | URL | What it is |
 | --- | --- |
 | `/` | Marketing page, no sign-in needed |
-| `/register` | Create a customer workspace and its owner account |
+| `/register` | Create a customer workspace and its owner account (the owner confirms their email before the workspace can send mail or invite staff) |
+| `/demo` | Shared demo workspace; off in production unless `DEMO_ENABLED=true` |
 | `/login` | Staff sign-in |
 | `/app` | Workspace dashboard (staff) |
 | `/request/{slug}` | Public request form for a workspace |

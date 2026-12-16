@@ -14,6 +14,13 @@ This guide is for workspace **owners** and **admins**. Agents can skip it.
    home page and fill in your name, email, password and business name. You
    become the owner. Teams (IT, Engineering, Housekeeping, Front Office)
    and common categories are created for you.
+
+   **Confirm your email.** We email you a link straight away. Until you open
+   it, a yellow note sits at the top of every page, your workspace's emails
+   wait in a queue and you can't invite staff. Everything else works. Opening
+   the link sends the queued emails. The link works once and lasts 48 hours;
+   if it expired or never arrived, choose **Send the link again** in the
+   yellow note (up to three times an hour).
 2. **Add your sites** (branches, buildings, floors) under **Categories**,
    then the **Sites** tab.
 3. **Check your categories and teams** so each kind of request goes to the

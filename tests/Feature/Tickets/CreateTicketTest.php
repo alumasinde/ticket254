@@ -191,7 +191,10 @@ final class CreateTicketTest extends TestCase
 
         $this->assertSame(0, $this->db()->table('tickets')->where('tenant_id', $fixture['tenant_id'])->count());
         $this->assertSame(0, $this->db()->table('ticket_events')->where('tenant_id', $fixture['tenant_id'])->count());
-        $this->assertSame(0, $this->db()->table('notification_outbox')->where('tenant_id', $fixture['tenant_id'])->count());
+        $this->assertSame(0, $this->db()->table('notification_outbox')
+            ->where('tenant_id', $fixture['tenant_id'])
+            ->where('event_type', '!=', 'email_verification')
+            ->count());
     }
 
     public function test_a_foreign_category_is_rejected_without_leaking_it(): void

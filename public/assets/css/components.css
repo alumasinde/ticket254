@@ -124,6 +124,29 @@
     color: var(--danger);
 }
 
+/* Shown until a new workspace's owner confirms their email. */
+.flash-warning {
+    border: 1px solid var(--warning-line);
+    background: var(--warning-soft);
+    color: var(--ink);
+}
+
+.verify-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+}
+
+.verify-banner p {
+    flex: 1 1 18rem;
+    margin: 0;
+}
+
+.verify-banner form {
+    margin: 0;
+}
+
 /* Buttons */
 
 .button {

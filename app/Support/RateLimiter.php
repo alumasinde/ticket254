@@ -34,6 +34,27 @@ final class RateLimiter
     }
 
     /**
+     * Read-only check: the seconds to wait when $key already has $maxAttempts
+     * hits in its current window, or null when one more is allowed. Records
+     * nothing, so a caller can count only the attempts that succeed.
+     */
+    public function retryAfter(string $key, int $maxAttempts): ?int
+    {
+        $row = $this->db->selectOne(
+            'SELECT hits, expires_at FROM rate_limits WHERE limiter_key = ? AND expires_at > UTC_TIMESTAMP()',
+            [self::storageKey($key)],
+        );
+
+        if ($row === null || (int) $row['hits'] < $maxAttempts) {
+            return null;
+        }
+
+        $expiresAt = strtotime((string) $row['expires_at'] . ' UTC');
+
+        return $expiresAt === false ? 60 : max(1, $expiresAt - time());
+    }
+
+    /**
      * Deletes windows that expired more than $graceDays ago.
      */
     public function prune(int $graceDays = 1): int

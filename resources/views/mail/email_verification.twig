@@ -1,0 +1,12 @@
+{% extends 'mail/layout.twig' %}
+
+{% block content %}
+    <p style="margin:0 0 12px;">Hello {{ first_name }},</p>
+    <p style="margin:0 0 12px;">Thanks for setting up {{ workspace_name }}. Please confirm this is your email address.</p>
+    <p style="margin:0 0 12px;">Until you do, emails from your workspace wait in a queue and you can't invite teammates.</p>
+    <p style="margin:0 0 20px;">
+        <a href="{{ verify_url }}" style="display:inline-block;padding:10px 16px;background:#14532d;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600;">Confirm my email</a>
+    </p>
+    <p style="margin:0 0 12px;font-size:13px;color:#5e6a63;">The link works once and stops working after {{ expires_in }}. If you did not sign up, ignore this email.</p>
+    <p style="margin:0;font-size:13px;color:#5e6a63;">{{ verify_url }}</p>
+{% endblock %}

@@ -8,6 +8,12 @@ use App\Database\Database;
 
 final class NotificationOutboxRepository
 {
+    /**
+     * A row the worker must not send yet: its workspace has not confirmed the
+     * owner's email. Confirming the email turns these back into 'pending'.
+     */
+    public const HELD = 'held';
+
     public function __construct(private readonly Database $db)
     {
     }
@@ -23,6 +29,13 @@ final class NotificationOutboxRepository
         ?string $recipientName,
         array $payload,
     ): int {
+        $status = 'pending';
+
+        if ($eventType !== \App\Services\Auth\EmailVerification::EVENT) {
+            $awaiting = $this->db->table('tenants')->where('id', $tenantId)->value('awaiting_verification');
+            $status = (int) $awaiting === 1 ? self::HELD : 'pending';
+        }
+
         return $this->db->table('notification_outbox')->insert([
             'tenant_id' => $tenantId,
             'ticket_id' => $ticketId,
@@ -31,7 +44,7 @@ final class NotificationOutboxRepository
             'recipient_email' => $recipientEmail,
             'recipient_name' => $recipientName,
             'payload' => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-            'status' => 'pending',
+            'status' => $status,
             'available_at' => gmdate('Y-m-d H:i:s'),
         ]);
     }

@@ -28,5 +28,7 @@
         <env name="SESSION_SECURE" value="false" force="true"/>
         <env name="SECURITY_HSTS" value="false" force="true"/>
         <env name="LOG_LEVEL" value="debug" force="true"/>
+        <!-- Most tests create many workspaces from one address. SignupLimitTest turns the cap on. -->
+        <env name="REGISTER_MAX_PER_IP" value="0" force="true"/>
     </php>
 </phpunit>

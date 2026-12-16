@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Services\Auth\LoginUser;
 use App\Services\Auth\RegisterWorkspace;
 use App\Services\Auth\SessionAuth;
+use App\Services\Auth\SignupLimit;
 
 final class AuthController
 {
@@ -17,6 +18,7 @@ final class AuthController
         private readonly RegisterWorkspace $registerWorkspace,
         private readonly LoginUser $loginUser,
         private readonly SessionAuth $auth,
+        private readonly SignupLimit $signupLimit,
     ) {
     }
 
@@ -30,11 +32,24 @@ final class AuthController
 
     public function register(RegisterRequest $request): Response
     {
-        $result = $this->registerWorkspace->execute($request->validated());
+        $ip = $request->request()->ip();
+
+        if ($this->signupLimit->retryAfter($ip) !== null) {
+            return redirect(route('register'))
+                ->withErrors(['workspace_name' => SignupLimit::MESSAGE])
+                ->withInput($request->all());
+        }
+
+        $result = $this->registerWorkspace->execute($request->validated(), verifyEmail: true);
+        $this->signupLimit->record($ip);
 
         $this->auth->start((int) $result['user']['id'], (int) $result['tenant']['id'], 1);
 
-        return redirect(route('app.home'))->with('success', 'Your workspace is ready.');
+        return redirect(route('app.home'))->with(
+            'success',
+            'Your workspace is ready. We sent a link to ' . $result['user']['email']
+                . '. Open it to start sending emails and inviting teammates.',
+        );
     }
 
     public function showLogin(): Response

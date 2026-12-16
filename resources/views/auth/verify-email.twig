@@ -1,0 +1,28 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block title %}Confirm your email · {{ config('app.name') }}{% endblock %}
+
+{% block auth_form %}
+<header class="auth-head">
+    <h1 class="auth-title" id="auth-title">
+        {% if status == 'used' %}This link was already used{% elseif status == 'expired' %}This link has expired{% else %}This link doesn't work{% endif %}
+    </h1>
+    <p class="auth-lede">
+        {% if status == 'used' %}
+            Each link works once. If you already confirmed your email, you're all set. If you asked for a newer link, use the one in your latest email.
+        {% elseif status == 'expired' %}
+            Sign in and choose "Send the link again" at the top of your dashboard to get a new one.
+        {% else %}
+            Check that you copied the whole link from the email, or sign in to get a new one.
+        {% endif %}
+    </p>
+</header>
+
+<p class="auth-switch">
+    {% if signed_in %}
+        <a href="{{ route('app.home') }}">Go to your dashboard</a>
+    {% else %}
+        <a href="{{ route('login') }}">Sign in</a>
+    {% endif %}
+</p>
+{% endblock %}

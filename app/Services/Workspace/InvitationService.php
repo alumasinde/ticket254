@@ -15,6 +15,7 @@ use App\Repositories\RoleRepository;
 use App\Repositories\TeamRepository;
 use App\Repositories\UserRepository;
 use App\Services\Audit\AuditLogger;
+use App\Services\Auth\EmailVerification;
 use App\Services\Auth\SessionAuth;
 use App\Services\Tenants\TenantContext;
 use App\Support\RateLimiter;
@@ -36,6 +37,7 @@ final class InvitationService
         private readonly AuditLogger $audit,
         private readonly SessionAuth $auth,
         private readonly RateLimiter $limiter,
+        private readonly EmailVerification $verification,
     ) {
     }
 
@@ -58,6 +60,8 @@ final class InvitationService
      */
     public function invite(TenantContext $ctx, array $input, Request $request): array
     {
+        $this->ensureEmailConfirmed($ctx);
+
         $retry = $this->limiter->attempt(['invitations:tenant:' . $ctx->tenantId], 20, 3600);
 
         if ($retry !== null) {
@@ -148,6 +152,8 @@ final class InvitationService
      */
     public function resend(TenantContext $ctx, int $id, Request $request): array
     {
+        $this->ensureEmailConfirmed($ctx);
+
         $teamNames = $this->teamNames($ctx);
         $current = $this->invitation($ctx, $id);
 
@@ -545,6 +551,19 @@ final class InvitationService
         }
 
         return array_values(array_filter(array_map('intval', $value), static fn (int $id): bool => $id > 0));
+    }
+
+    /**
+     * A workspace from public sign-up cannot email invitations until its
+     * owner confirms their own email address.
+     */
+    private function ensureEmailConfirmed(TenantContext $ctx): void
+    {
+        if ($this->verification->isAwaiting($ctx->tenantId)) {
+            throw new ValidationException([
+                'email' => 'Confirm your email address before inviting teammates. Check your inbox for the link.',
+            ]);
+        }
     }
 
     private function acceptUrl(string $token): string

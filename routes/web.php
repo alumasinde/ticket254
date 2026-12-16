@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Router;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Workspace\AuditController;
@@ -36,6 +37,10 @@ $router->post('/logout', [AuthController::class, 'logout'])
     ->name('logout')
     ->middleware(['auth', 'csrf']);
 
+// The link in the "confirm your email" message. Works signed in or out.
+$router->get('/verify-email/{token}', [EmailVerificationController::class, 'confirm'])
+    ->name('verify.confirm');
+
 $router->get('/demo', [DemoController::class, 'show'])
     ->name('demo.show');
 
@@ -45,6 +50,10 @@ $router->post('/demo', [DemoController::class, 'start'])
 
 $router->group(['prefix' => '/app', 'middleware' => ['auth', 'tenant']], function (Router $router): void {
     $router->get('', [WorkspaceHomeController::class, 'index'])->name('app.home');
+
+    $router->post('/verify-email/resend', [EmailVerificationController::class, 'resend'])
+        ->name('verify.resend')
+        ->middleware('csrf');
 
     $router->get('/tickets', [TicketController::class, 'index'])
         ->name('tickets.index')

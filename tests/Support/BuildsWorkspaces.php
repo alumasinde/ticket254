@@ -15,6 +15,19 @@ trait BuildsWorkspaces
         return $prefix . '.' . bin2hex(random_bytes(6)) . '@example.co.ke';
     }
 
+    /**
+     * Public sign-up leaves a workspace waiting for its owner's email check.
+     * Most tests want a working workspace, so the fixture skips the email.
+     */
+    protected function confirmWorkspaceEmail(int $tenantId): void
+    {
+        $this->db()->statement('UPDATE tenants SET awaiting_verification = 0 WHERE id = ?', [$tenantId]);
+        $this->db()->statement(
+            "UPDATE notification_outbox SET status = 'pending' WHERE tenant_id = ? AND status = 'held'",
+            [$tenantId],
+        );
+    }
+
     protected function uniqueSlug(string $prefix = 'workspace'): string
     {
         return $prefix . '-' . bin2hex(random_bytes(5));
@@ -66,6 +79,7 @@ trait BuildsWorkspaces
             'slug' => $this->uniqueSlug($prefix === '' ? 'workspace' : $prefix),
         ], $overrides));
         $data = $result['body']['data'];
+        $this->confirmWorkspaceEmail((int) $data['workspace']['id']);
 
         return [
             'tenant_id' => (int) $data['workspace']['id'],

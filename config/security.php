@@ -29,6 +29,16 @@ return [
         'closed_link_days' => (int) env('TRACKING_CLOSED_LINK_DAYS', 90),
     ],
 
+    'signup' => [
+        // New workspaces one IP address can create per window. 0 turns the cap off.
+        // Behind a proxy or Cloudflare every visitor shares the proxy's address,
+        // so check how the app sees client IPs before relying on this.
+        'max_per_ip' => (int) env('REGISTER_MAX_PER_IP', 3),
+        'window_hours' => (int) env('REGISTER_WINDOW_HOURS', 24),
+        // How long the "confirm your email" link works.
+        'verification_hours' => (int) env('EMAIL_VERIFY_HOURS', 48),
+    ],
+
     // Only enable behind HTTPS. Browsers ignore HSTS received over plain HTTP.
     'hsts' => (bool) env('SECURITY_HSTS', false),
 ];
