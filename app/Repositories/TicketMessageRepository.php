@@ -21,7 +21,7 @@ final class TicketMessageRepository
         string $visibility,
         string $body,
     ): int {
-        return $this->db->table('ticket_messages')->insert([
+        $id = $this->db->table('ticket_messages')->insert([
             'tenant_id' => $tenantId,
             'ticket_id' => $ticketId,
             'author_user_id' => $authorUserId,
@@ -30,6 +30,10 @@ final class TicketMessageRepository
             'source' => 'staff',
             'body' => $body,
         ]);
+
+        $this->touchTicket($tenantId, $ticketId);
+
+        return $id;
     }
 
     /**
@@ -45,7 +49,7 @@ final class TicketMessageRepository
 
     public function createRequester(int $tenantId, int $ticketId, string $authorName, string $body): int
     {
-        return $this->db->table('ticket_messages')->insert([
+        $id = $this->db->table('ticket_messages')->insert([
             'tenant_id' => $tenantId,
             'ticket_id' => $ticketId,
             'author_user_id' => null,
@@ -54,6 +58,23 @@ final class TicketMessageRepository
             'source' => 'requester',
             'body' => $body,
         ]);
+
+        $this->touchTicket($tenantId, $ticketId);
+
+        return $id;
+    }
+
+    /**
+     * A new message is activity on the ticket. Without this, a reply that
+     * changes no ticket column left updated_at untouched, so the queue's
+     * "recently updated" order and SLA views hid the newest conversations.
+     */
+    private function touchTicket(int $tenantId, int $ticketId): void
+    {
+        $this->db->statement(
+            'UPDATE tickets SET updated_at = UTC_TIMESTAMP() WHERE tenant_id = ? AND id = ?',
+            [$tenantId, $ticketId],
+        );
     }
 
     /**

@@ -113,7 +113,9 @@ final class TrackingService
 
             $this->events->record($tenantId, $ticketId, null, 'requester_replied');
 
-            if ((string) $ticket['status_code'] === 'pending') {
+            // Pending means "waiting on the requester"; resolved means "we think
+            // it's fixed". A reply in either state needs staff attention again.
+            if (in_array((string) $ticket['status_code'], ['pending', 'resolved'], true)) {
                 $inProgress = $this->references->statusByCode('in_progress');
 
                 if ($inProgress === null) {
@@ -131,7 +133,7 @@ final class TrackingService
                     $ticketId,
                     null,
                     'status_changed',
-                    ['status' => 'pending', 'label' => (string) $ticket['status_label']],
+                    ['status' => (string) $ticket['status_code'], 'label' => (string) $ticket['status_label']],
                     ['status' => (string) $inProgress['code'], 'label' => (string) $inProgress['label']],
                 );
             }
