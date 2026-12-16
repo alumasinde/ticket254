@@ -32,7 +32,9 @@ final class DashboardRepository
             . 'COALESCE(SUM(st.is_terminal = 0 AND t.assigned_user_id IS NULL), 0) AS unassigned_count, '
             . 'COALESCE(SUM(st.is_terminal = 0 AND t.due_at IS NOT NULL AND t.due_at < UTC_TIMESTAMP()), 0) AS overdue_count, '
             . 'COALESCE(SUM(t.resolved_at IS NOT NULL AND t.resolved_at >= ? AND t.resolved_at < ?), 0) AS resolved_today_count '
-            . 'FROM tickets t INNER JOIN ticket_statuses st ON st.id = t.status_id'
+            // STRAIGHT_JOIN: start from the workspace's tickets, not from the
+            // 6-row statuses table (334 ms -> 130 ms at 300k tickets).
+            . 'FROM tickets t STRAIGHT_JOIN ticket_statuses st ON st.id = t.status_id'
             . $scope,
             array_merge([$todayStartUtc, $todayEndUtc], $bindings),
         );
@@ -57,7 +59,7 @@ final class DashboardRepository
 
         $row = $this->db->selectOne(
             'SELECT AVG(TIMESTAMPDIFF(MINUTE, t.created_at, t.resolved_at)) / 60 AS average_hours '
-            . 'FROM tickets t INNER JOIN ticket_statuses st ON st.id = t.status_id'
+            . 'FROM tickets t'
             . $scope
             . ' AND t.resolved_at IS NOT NULL AND t.resolved_at >= ? AND t.resolved_at <= ?',
             array_merge($bindings, [$fromUtc, $toUtc]),
@@ -78,13 +80,24 @@ final class DashboardRepository
     {
         [$scope, $bindings] = $this->scope($ctx);
 
+        // Two index ranges (created, resolved) instead of one OR that forced a
+        // full scan of the workspace. The second half skips rows the first
+        // half already returned, so each ticket still appears once.
         return $this->db->select(
-            'SELECT t.created_at, t.resolved_at FROM tickets t '
-            . 'INNER JOIN ticket_statuses st ON st.id = t.status_id'
+            'SELECT t.created_at, t.resolved_at FROM tickets t'
             . $scope
-            . ' AND (t.created_at BETWEEN ? AND ? '
-            . 'OR (t.resolved_at IS NOT NULL AND t.resolved_at BETWEEN ? AND ?))',
-            array_merge($bindings, [$fromUtc, $toUtc, $fromUtc, $toUtc]),
+            . ' AND t.created_at BETWEEN ? AND ?'
+            . ' UNION ALL '
+            . 'SELECT t.created_at, t.resolved_at FROM tickets t'
+            . $scope
+            . ' AND t.resolved_at BETWEEN ? AND ?'
+            . ' AND NOT (t.created_at BETWEEN ? AND ?)',
+            array_merge(
+                $bindings,
+                [$fromUtc, $toUtc],
+                $bindings,
+                [$fromUtc, $toUtc, $fromUtc, $toUtc],
+            ),
         );
     }
 
@@ -120,7 +133,7 @@ final class DashboardRepository
         $limit = max(1, min(20, $limit));
 
         return $this->db->select(
-            $this->selectSql()
+            $this->selectSql(true)
             . $scope
             . ' ORDER BY t.updated_at DESC, t.id DESC'
             . ' LIMIT ' . $limit,
@@ -138,8 +151,15 @@ final class DashboardRepository
         return [' WHERE ' . implode(' AND ', $conditions), $bindings];
     }
 
-    private function selectSql(): string
+    /**
+     * $ticketsFirst forces tickets to drive the join, which lets "recent"
+     * walk idx_tickets_updated (315 ms -> under 1 ms at 300k tickets).
+     * "Needs attention" sorts on priority, where the default plan is faster.
+     */
+    private function selectSql(bool $ticketsFirst = false): string
     {
+        $join = $ticketsFirst ? 'STRAIGHT_JOIN' : 'INNER JOIN';
+
         return 'SELECT t.id, t.ticket_number, t.subject, t.status_id, t.priority_id, '
             . 't.team_id, t.category_id, t.assigned_user_id, t.due_at, t.first_response_at, '
             . 't.created_at, t.updated_at, '
@@ -149,8 +169,8 @@ final class DashboardRepository
             . 'tm.name AS team_name, cat.name AS category_name, '
             . 'au.first_name AS assignee_first_name, au.last_name AS assignee_last_name '
             . 'FROM tickets t '
-            . 'INNER JOIN ticket_statuses st ON st.id = t.status_id '
-            . 'INNER JOIN ticket_priorities pr ON pr.id = t.priority_id '
+            . $join . ' ticket_statuses st ON st.id = t.status_id '
+            . $join . ' ticket_priorities pr ON pr.id = t.priority_id '
             . 'LEFT JOIN teams tm ON tm.tenant_id = t.tenant_id AND tm.id = t.team_id '
             . 'LEFT JOIN categories cat ON cat.tenant_id = t.tenant_id AND cat.id = t.category_id '
             . 'LEFT JOIN users au ON au.id = t.assigned_user_id';
